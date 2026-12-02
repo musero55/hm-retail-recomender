@@ -23,3 +23,6 @@ data/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Diario personal de aprendizaje (no se publica)
+docs/progress.md
