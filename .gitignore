@@ -1,0 +1,25 @@
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Datos locales (los datos viven en S3)
+data/
+*.csv
+*.parquet
+
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
