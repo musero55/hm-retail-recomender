@@ -6,6 +6,9 @@ Cómo funciona:
   * Por cada lote de --batch-size filas hace COPY a una tabla TEMP de staging,
     transforma y hace INSERT…SELECT en la tabla final, vacía el staging y hace COMMIT.
     Ni el cliente ni la instancia tienen en memoria más de un lote a la vez.
+  * transactions (D-012) no usa staging: el cliente descarga una vez los mapas
+    customer_id → customer_idx y article_id → article_idx (~300 MB de RAM local), traduce
+    cada fila en memoria y hace COPY directo de los enteros. RDS solo escribe, no busca.
   * transactions: el CSV está ordenado por fecha. Con --since/--last-weeks/--last-months
     el script busca por bisección (peticiones Range de S3) el byte donde empieza la
     ventana y descarga solo desde ahí. Con --until/--limit corta la descarga al llegar.
@@ -139,25 +142,18 @@ CUSTOMERS = _dim_spec(
     "ON CONFLICT (customer_id) DO NOTHING",
 )
 
-# Las filas cuyo cliente o artículo no existe en las dimensiones se descartan (JOIN)
-# y aparecen como "descartadas" en el resumen.
+# transactions no pasa por staging ni hace JOIN en RDS (D-012). El cliente descarga una
+# vez los mapas customer_id → customer_idx y article_id → article_idx, traduce cada fila
+# en memoria y hace COPY directo de los enteros. Las filas cuyo cliente o artículo no
+# existe en las dimensiones se descartan y aparecen como "descartadas" en el resumen.
 TRANSACTIONS = TableSpec(
     name="transactions",
     s3_file="transactions_train.csv",
     csv_columns=("t_dat", "customer_id", "article_id", "price", "sales_channel_id"),
-    insert_sql="""
-INSERT INTO transactions (t_dat, customer_idx, article_idx, sales_channel_id, price)
-SELECT trim(s.t_dat)::date,
-       c.customer_idx,
-       a.article_idx,
-       trim(s.sales_channel_id)::smallint,
-       trim(s.price)::double precision
-FROM stg_transactions s
-JOIN customers c ON c.customer_id = lower(trim(s.customer_id))
-JOIN articles  a ON a.article_id  = lpad(trim(s.article_id), 10, '0')
-""".strip(),
+    insert_sql="",  # no se usa: COPY directo (ver load_table)
     date_filtered=True,
 )
+TX_COPY_SQL = "COPY transactions (t_dat, customer_idx, article_idx, sales_channel_id, price) FROM STDIN"
 
 SPECS = {s.name: s for s in (ARTICLES, CUSTOMERS, TRANSACTIONS)}
 
@@ -456,6 +452,39 @@ def filtered_rows(
             return
 
 
+def load_key_maps(conn: psycopg.Connection) -> tuple[dict[str, int], dict[str, int]]:
+    """Descarga los mapas ID natural → clave sustituta, con cursores de servidor
+    (llegan en tandas, sin un fetchall gigante). customers: ~1,37 M parejas, ~300 MB de RAM local."""
+    t0 = time.monotonic()
+    maps: list[dict[str, int]] = []
+    for sql in ("SELECT customer_id, customer_idx FROM customers",
+                "SELECT article_id, article_idx FROM articles"):
+        m: dict[str, int] = {}
+        with conn.cursor(name="keymap") as cur:
+            cur.itersize = 50_000
+            cur.execute(sql)  # type: ignore[arg-type]
+            for k, v in cur:
+                m[k] = v
+        conn.commit()
+        maps.append(m)
+    log.info("Mapas de claves en memoria: %s clientes · %s artículos (%.0f s)",
+             f"{len(maps[0]):,}", f"{len(maps[1]):,}", time.monotonic() - t0)
+    return maps[0], maps[1]
+
+
+def map_transactions(
+    rows: Iterator[list[str]], cmap: dict[str, int], amap: dict[str, int], stats: Stats
+) -> Iterator[tuple[str, int, int, str, str]]:
+    """CSV (t_dat, customer_id, article_id, price, channel) → fila final con enteros."""
+    for t_dat, customer_id, article_id, price, channel in rows:
+        stats.staged += 1
+        cidx = cmap.get(customer_id.strip().lower())
+        aidx = amap.get(article_id.strip().zfill(10))
+        if cidx is None or aidx is None:
+            continue  # cliente/artículo inexistente → se cuenta como descartada
+        yield t_dat.strip(), cidx, aidx, channel.strip(), price.strip()
+
+
 def load_table(
     conn: psycopg.Connection | None,
     s3,  # noqa: ANN001
@@ -505,8 +534,10 @@ def load_table(
         0 if spec.date_filtered else None,
     )
 
+    rate_t0 = [t0]  # inicio de la medición de velocidad (se reinicia tras cargar los mapas)
+
     def progress() -> None:
-        el = time.monotonic() - t0
+        el = time.monotonic() - rate_t0[0]
         log.info(
             "  %s · leídas %s · cargadas %s · %.0f/%.0f MB (%.0f%%) · %.0f filas/s",
             spec.name, f"{stats.read:,}", f"{(stats.staged if dry else stats.inserted):,}",
@@ -521,6 +552,29 @@ def load_table(
                 stats.staged += 1
                 if i % batch_size == 0:
                     progress()
+        elif spec is TRANSACTIONS:
+            assert conn is not None
+            cmap, amap = load_key_maps(conn)
+            rate_t0[0] = time.monotonic()  # la velocidad no incluye la descarga de los mapas
+            out = map_transactions(rows, cmap, amap, stats)
+            exhausted = False
+            while not exhausted:
+                n = 0
+                with conn.cursor() as cur:
+                    with cur.copy(TX_COPY_SQL) as cp:  # type: ignore[arg-type]
+                        for rec in out:
+                            cp.write_row(rec)
+                            n += 1
+                            if n >= batch_size:
+                                break
+                        else:
+                            exhausted = True
+                conn.commit()
+                stats.inserted += n
+                stats.last_committed_date = stats._pending_last_date
+                if n:
+                    progress()
+            del cmap, amap
         else:
             assert conn is not None
             cols = ", ".join(f"{c} text" for c in spec.csv_columns)
