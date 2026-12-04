@@ -12,7 +12,7 @@ Detailed documentation, in Spanish, lives in [`docs/`](docs/).
 
 Each customer only sees a tiny part of a 105K-article catalogue, and what isn't shown isn't sold. The output is a weekly personalised selection: for example, an email to Fashion News subscribers (~35% of customers) or a "For you" section in the app. The same model serves both channels.
 
-Why 7 days and 12 articles: fashion moves fast, 12 items fit in an email or a carousel, and it is the setup of the original Kaggle competition, so results can be compared with a public reference.
+Why 7 days and 12 articles: fashion moves fast, 12 items fit in an email or a carousel, so results can be compared with a public reference.
 
 ## Formulation
 
