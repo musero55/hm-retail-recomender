@@ -24,6 +24,7 @@ Formato: **contexto → decisión → por qué → consecuencias**. Las decision
 | D-017 | Principio de alcance: solo lo que cambia una decisión; lo demás se aplaza | 2026-12-02 | Aceptada |
 | D-018 | Barrera técnica del test: vista `transactions_dev` + usuario `hm_analyst` sin acceso al test | 2026-12-02 | Aceptada · verificada |
 | D-019 | Diccionario de datos en `docs/` como guía del EDA (hipótesis de utilidad por columna) | 2026-12-02 | Aceptada (formato en construcción) |
+| D-020 | Limpieza del EDA: no se borra nada; lo raro se neutraliza al calcular | 2026-12-07 | Aceptada |
 
 ---
 
@@ -173,3 +174,13 @@ Formato: **contexto → decisión → por qué → consecuencias**. Las decision
 - **Por qué:** cada columna tiene una **hipótesis de utilidad** que el EDA confirma o descarta. El diccionario lo reutilizan todos los notebooks y el README.
 - **Sin columna "origen / transformación":** el diccionario describe lo que ve el **analista** en la BD. El origen y las transformaciones son responsabilidad del rol de *data engineer* y ya están documentados (D-001 a D-012 y `load_from_s3.py`): es el "linaje" al que el analista acude si algo no cuadra. Separación de roles deliberada.
 - **Pendiente:** cómo distinguir en la utilidad lo que es hipótesis de lo confirmado con el EDA.
+
+## D-020 · Limpieza del EDA: no se borra nada; lo raro se neutraliza al calcular
+- **Contexto:** el NB 00 encontró filas idénticas en `transactions_dev` (2.952.510 sobrantes, 9,36 %), compras extremas (hasta 569 unidades de un cliente en un día, en tienda), 15.861 clientes sin edad (1,16 %), una edad máxima de 99 y precios muy bajos (16 ventas por debajo de 0,000169).
+- **Decisión:** la base de datos no se modifica (además, `hm_analyst` solo lee, D-018). Lo raro se neutraliza en la construcción del conjunto de datos (`construir(fecha_corte)`, Fase 3):
+  - **Duplicados y compras extremas:** la etiqueta cuenta artículos distintos por cliente (D-013) y la popularidad cuenta clientes distintos, así que las unidades repetidas no inflan nada.
+  - **Edad nula:** se queda como desconocida. Para "popular en tu franja de edad" esos clientes usan la popularidad general; el ranker (LightGBM) admite nulos sin rellenarlos. La edad de 99 se deja: 13 clientes frente a 4 y 7 a los 97 y 98, sin pico de relleno.
+  - **Precios muy bajos:** se mantienen. El precio solo se usa de forma relativa y con mediana (R-03), así que unos pocos valores extremos no lo mueven.
+- **Por qué:** cada fila es una venta real. Quitar clientes los deja sin recomendación y borra sus compras de la popularidad; borrar duplicados pierde la cantidad (D-003).
+- **Alternativas descartadas:** borrar los duplicados en la fuente; quitar los clientes sin edad o con 99 años; quitar los precios mínimos y los clientes con compras extremas.
+- **Consecuencia:** las reglas viven en el código (`src/`), no en los datos, y cualquier cálculo puede volver a usar la cantidad si la necesita.
