@@ -19,6 +19,6 @@ TEST_END = date(2020, 9, 22)
 # Ancla de las semanas para date_bin en SQL: cualquier miércoles sirve.
 WEEK_ANCHOR = TEST_START
 
-K = 12  # artículos recomendados por cliente (D-013)
+K = 12  # artículos recomendados por cliente 
 
 SEED = 123  # semilla única para todo lo aleatorio (muestras, modelos); se aplica con src.reproducibility.set_seed()
