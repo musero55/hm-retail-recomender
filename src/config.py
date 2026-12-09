@@ -16,6 +16,9 @@ VAL_END = date(2020, 9, 15)
 TEST_START = date(2020, 9, 16)  # test: 2020-09-16 → 2020-09-22 · se mira UNA vez, al final
 TEST_END = date(2020, 9, 22)
 
+# Periodo de calentamiento (D-021): antes de esta fecha no hay cortes ni cohortes; solo historial.
+FIRST_CUT = date(2019, 9, 18)  # primer miércoles en el que se puede poner una fecha de corte
+
 # Ancla de las semanas para date_bin en SQL: cualquier miércoles sirve.
 WEEK_ANCHOR = TEST_START
 

@@ -58,7 +58,6 @@ Every technical decision is recorded in [`docs/ADR.md`](docs/ADR.md) (19 archite
 - [x] Data infrastructure on AWS (S3, RDS, IAM) and load pipeline
 - [x] Phase 1: business problem, temporal validation and metrics
 - [ ] Phase 2: exploratory data analysis *(in progress)*
-- [ ] Customer profiling with clustering *(in progress)*
 - [ ] Baselines: popularity and repurchase
 - [ ] Candidate generation and a LightGBM LambdaRank ranker
 - [ ] Evaluation against the baselines and error analysis
