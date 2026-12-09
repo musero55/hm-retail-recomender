@@ -25,6 +25,7 @@ Formato: **contexto → decisión → por qué → consecuencias**. Las decision
 | D-018 | Barrera técnica del test: vista `transactions_dev` + usuario `hm_analyst` sin acceso al test | 2026-12-02 | Aceptada · verificada |
 | D-019 | Diccionario de datos en `docs/` como guía del EDA (hipótesis de utilidad por columna) | 2026-12-02 | Aceptada (formato en construcción) |
 | D-020 | Limpieza del EDA: no se borra nada; lo raro se neutraliza al calcular | 2026-12-07 | Aceptada |
+| D-021 | Periodo de calentamiento de un año: ninguna fecha de corte ni cohorte antes del 2019-09-18 | 2026-12-09 | Aceptada |
 
 ---
 
@@ -141,6 +142,7 @@ Formato: **contexto → decisión → por qué → consecuencias**. Las decision
 - **Decisión:** **MAP@12** como principal (comparable con Kaggle); además Recall@12, HitRate@12 y cobertura del catálogo.
 - **Por qué varias:** MAP premia acertar y colocar arriba; HitRate es la más fácil de explicar a negocio; la cobertura detecta el "recomiendo lo mismo a todos" (sesgo de popularidad).
 - **A tener en cuenta:** los valores absolutos serán bajos; lo relevante es la mejora sobre el baseline. Solo se evalúa a clientes que compran en la semana.
+- **Desglose por grupo:** el MAP@12 se reporta también por separado para clientes **con historial** y **sin compras previas** (fallback). La media global mezcla los dos grupos y no dice cuál falla: un mismo valor global puede venir de un buen ranker con un mal fallback o de un ranker que no aprovecha el historial.
 - **Aplazada:** "valor relativo de los aciertos" (suma del precio pagado en los artículos acertados). Es calculable, pero no cambia ninguna decisión ahora (D-017). Si se usa, será solo informativa: optimizarla sesgaría las recomendaciones hacia lo caro.
 
 ## D-016 · Notebooks como laboratorio → scripts para producción
@@ -184,3 +186,13 @@ Formato: **contexto → decisión → por qué → consecuencias**. Las decision
 - **Por qué:** cada fila es una venta real. Quitar clientes los deja sin recomendación y borra sus compras de la popularidad; borrar duplicados pierde la cantidad (D-003).
 - **Alternativas descartadas:** borrar los duplicados en la fuente; quitar los clientes sin edad o con 99 años; quitar los precios mínimos y los clientes con compras extremas.
 - **Consecuencia:** las reglas viven en el código (`src/`), no en los datos, y cualquier cálculo puede volver a usar la cantidad si la necesita.
+
+## D-021 · Periodo de calentamiento (*warm-up*) de un año
+- **Contexto:** los datos empiezan el 2018-09-20, así que un cliente antiguo parece nuevo en su primera compra registrada (censura por la izquierda, R-07). En el NB 01 (sección 4), el % de clientes nuevos sobre los activos de cada semana baja del 100 % en la primera semana a ≈ 14 % en mayo de 2019 y se estabiliza a partir de agosto–septiembre de 2019 (mediana del 9,1 % hasta el cierre de tiendas). Tarda un año porque hay clientes que compran una vez al año. En la semana de validación (2020-09-09), el 7,5 % de los compradores no tiene compras anteriores.
+- **Decisión:** las primeras 52 semanas (2018-09-19 → 2019-09-17) son un periodo de calentamiento:
+  - no se pone en ellas ninguna fecha de corte, ni de entrenamiento ni de validación (tampoco en el backtesting);
+  - no se toman cohortes de clientes nuevos que empiecen en ellas (NB 02, retención);
+  - sus compras sí se usan como historial para calcular las variables de los cortes posteriores (`WHERE t_dat < fecha_corte` incluye todo el pasado).
+- **Por qué:** en un corte dentro del primer año, las variables de historial (compras previas, antigüedad, "cliente nuevo") serían falsas para los clientes antiguos y el modelo aprendería patrones que no existen. Un año completo cubre a quien compra una vez al año.
+- **Alternativas descartadas:** un calentamiento más corto (≈ 7 meses, donde termina la caída rápida): en primavera–verano de 2019 el % de nuevos todavía baja del 14 % al 9 %. Sin calentamiento: retención inflada en las primeras cohortes y variables de historial falsas.
+- **Consecuencias:** con validación el 2020-09-09, la ventana de entrenamiento tiene como máximo 51 cortes (2019-09-18 → 2020-09-02); en repeticiones anteriores del backtesting, menos. La ventana candidata "mismas semanas del año anterior" queda justo en el límite. La antigüedad de un cliente no se puede medir más allá del 2018-09-20. Límite: la censura se reduce, no desaparece (quien compra menos de una vez al año).

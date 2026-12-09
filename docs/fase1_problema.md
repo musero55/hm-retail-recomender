@@ -68,4 +68,4 @@ Cada pregunta alimenta una decisión (D-017). Todo con datos **anteriores a 2020
 **Herramientas:** agregaciones en **SQL dentro de PostgreSQL** (no se bajan 31 M de filas) → resultados en **pandas + gráficos** en `notebooks/` (D-016).
 
 ## Aplazado (D-017)
-Valor relativo de los aciertos · precio estimado por artículo · RFM (entra en EDA y análisis de errores) · modelo de propensión a comprar · intervalos de confianza por bootstrap.
+Valor relativo de los aciertos · precio estimado por artículo · RFM (entra en EDA y análisis de errores) · modelo de propensión a comprar · intervalos de confianza por bootstrap · web del proyecto en GitHub Pages para la fase final (problema → datos → hallazgos del EDA → modelo → resultados → limitaciones, con los diagramas explicativos; candidato: Quarto, que genera la web a partir de notebooks y Markdown).
