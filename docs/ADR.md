@@ -142,7 +142,10 @@ Formato: **contexto → decisión → por qué → consecuencias**. Las decision
 - **Decisión:** **MAP@12** como principal (comparable con Kaggle); además Recall@12, HitRate@12 y cobertura del catálogo.
 - **Por qué varias:** MAP premia acertar y colocar arriba; HitRate es la más fácil de explicar a negocio; la cobertura detecta el "recomiendo lo mismo a todos" (sesgo de popularidad).
 - **A tener en cuenta:** los valores absolutos serán bajos; lo relevante es la mejora sobre el baseline. Solo se evalúa a clientes que compran en la semana.
-- **Desglose por grupo:** el MAP@12 se reporta también por separado para clientes **con historial** y **sin compras previas** (fallback). La media global mezcla los dos grupos y no dice cuál falla: un mismo valor global puede venir de un buen ranker con un mal fallback o de un ranker que no aprovecha el historial.
+- **Desglose por grupo:** el MAP@12 se reporta también por separado para cada grupo de clientes según su historial. La media global mezcla los grupos y no dice cuál falla: un mismo valor global puede venir de un buen ranker con un mal fallback o de un ranker que no aprovecha el historial.
+  - **Grupos** (semanas con compra antes del corte, contadas desde el inicio de los datos): **sin historial (0)**, que recibe el fallback · **poco historial (1–4)** · **historial amplio (5 o más)**. En la semana de validación pesan 7,5 % · 18,7 % · 73,8 % de los compradores (NB 02, sección 2).
+  - **Por qué tres y no dos:** "con historial" mezclaría a quien compró en 1 semana con quien compró en 90; si el ranker falla con el historial corto, la media lo taparía. Con 5 semanas ya hay un historial mínimo para afinar, y los tres grupos tienen compradores suficientes para que su MAP@12 no sea ruido.
+  - **Fijados antes de ver ningún resultado del modelo:** elegir los límites después permitiría escoger, aunque sea sin querer, los que hacen quedar bien al modelo. Lo que no se usa para los grupos es la recencia (cuánto hace de la última compra): entra como variable del ranker.
 - **Aplazada:** "valor relativo de los aciertos" (suma del precio pagado en los artículos acertados). Es calculable, pero no cambia ninguna decisión ahora (D-017). Si se usa, será solo informativa: optimizarla sesgaría las recomendaciones hacia lo caro.
 
 ## D-016 · Notebooks como laboratorio → scripts para producción
