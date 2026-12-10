@@ -1,6 +1,6 @@
 # H&M Personalised Fashion Recommender
 
-> 🚧 **Work in progress.** Phase 1 (problem, validation and metrics) is closed; Phase 2 (EDA) is under way.
+> 🚧 **Work in progress.** Phases 1 (problem, validation and metrics) and 2 (EDA) are closed; Phase 3 (evaluation and baselines) is under way.
 
 For every customer, recommend the **12 articles they are most likely to buy in the next 7 days**, using H&M's real purchase history: **31.8M transactions, 1.37M customers and 105K articles** (Sep 2018 – Sep 2020).
 
@@ -57,8 +57,8 @@ Every technical decision is recorded in [`docs/ADR.md`](docs/ADR.md) (19 archite
 
 - [x] Data infrastructure on AWS (S3, RDS, IAM) and load pipeline
 - [x] Phase 1: business problem, temporal validation and metrics
-- [ ] Phase 2: exploratory data analysis *(in progress)*
-- [ ] Baselines: popularity and repurchase
+- [x] Phase 2: exploratory data analysis ([summary](docs/fase2_eda.md))
+- [ ] Phase 3: evaluation (`construir(fecha_corte)`, MAP@12) and baselines: popularity and repurchase *(in progress)*
 - [ ] Candidate generation and a LightGBM LambdaRank ranker
 - [ ] Evaluation against the baselines and error analysis
 
@@ -66,10 +66,10 @@ Every technical decision is recorded in [`docs/ADR.md`](docs/ADR.md) (19 archite
 
 | Path | Contents |
 |---|---|
-| `docs/` | ADRs, problem definition (`fase1_problema.md`), data dictionary, assumptions and risks |
+| `docs/` | ADRs, problem definition (`fase1_problema.md`), EDA summary (`fase2_eda.md`), data dictionary, assumptions and risks |
 | `sql/` | Schema, post-load indexes and the read-only dev access |
 | `src/` | Configuration, reproducibility (fixed seed) and `db/` (connection, S3 loader, dev access setup) |
-| `notebooks/` | `00_conociendo_los_datos` (first look at the data), `01_eda_temporal` (time-based EDA) |
+| `notebooks/` | `00_table_exploration` (first look at the data), `01_eda_temporal` (time-based EDA), `02_eda_clientes` (customer history and repurchase), `03_baselines` (evaluation and baselines) |
 
 ## Known limitations
 
