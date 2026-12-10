@@ -50,6 +50,12 @@ def get_connection(role: Role = "analyst") -> psycopg.Connection:
         password=os.environ[pwd_var],
         sslmode=os.getenv("DB_SSLMODE", "require"),
         connect_timeout=15,
+        # Keepalives TCP: en una consulta larga la conexión pasa minutos sin tráfico y el router
+        # la corta; el servidor termina pero el resultado no llega y el cliente se queda esperando.
+        keepalives=1,
+        keepalives_idle=60,
+        keepalives_interval=15,
+        keepalives_count=4,
         application_name=f"hm-retail-rec-{role}",
     )
 
