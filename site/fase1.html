@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fase 1 · Problema, validación y métricas · hm-retail-rec</title>
+<link rel="stylesheet" href="assets/site.css">
+<meta name="description" content="Problema de negocio, formulación como ranking, validación temporal sin fugas y métricas (MAP@12).">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fase 1 · Problema, validación y métricas · hm-retail-rec">
+<meta property="og:description" content="Problema de negocio, formulación como ranking, validación temporal sin fugas y métricas (MAP@12).">
+<meta property="og:image" content="https://musero55.github.io/hm-retail-recomender/img/og-portada.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://musero55.github.io/hm-retail-recomender/fase1.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+</head>
+<body class="page">
+<div class="infographic">
+<nav class="site-nav"><a class="brand" href="index.html">hm-retail-rec</a><a href="index.html">Inicio</a><a href="datos.html">Datos</a><a href="fase1.html" class="on">1 · Problema</a><a href="fase2.html">2 · EDA</a><a href="fase3.html">3 · Evaluación</a><a class="gh" href="https://github.com/musero55/hm-retail-recomender">Código en GitHub ↗</a></nav>
+<header>
+  <div>
+    <div class="kicker">Fase 1 · Cerrada</div>
+    <h1>El problema, cómo se valida y cómo se mide</h1>
+    <p>Antes de mirar los datos: qué decisión de negocio se apoya, qué cuenta como acierto y cómo evaluar sin hacer trampa con el tiempo.</p>
+  </div>
+  <div class="meta-pills">
+    <span class="pill done">✓ Cerrada</span>
+    <span class="pill">Decisiones: <strong>D-013 a D-017</strong></span>
+  </div>
+</header>
+<div class="tldr"><div class="tl">TL;DR · En resumen</div><ul><li><b>Objetivo:</b> 12 artículos por cliente con la mayor probabilidad de compra en los 7 días siguientes. Es un problema de ranking con feedback implícito (solo compras).</li><li><b>Validación temporal:</b> entrenamiento hasta el 2020-09-08, validación 09-09 → 09-15 y test 09-16 → 09-22, que se mira una sola vez. Nunca un split aleatorio.</li><li><b>Métrica:</b> MAP@12, con Recall, HitRate y cobertura. Lo que cuenta es superar a los baselines.</li></ul></div>
+
+
+<section class="panel">
+  <div class="panel-header"><div class="badge">1</div><h2 class="panel-title">El problema de negocio</h2></div>
+  <div class="grid3" style="margin-bottom:14px">
+    <div class="card"><div class="stat">105.542</div><div class="stat-l">artículos en el catálogo</div></div>
+    <div class="card"><div class="stat">1,37 M</div><div class="stat-l">clientes</div></div>
+    <div class="card"><div class="stat">31,8 M</div><div class="stat-l">compras (sep 2018 – sep 2020)</div></div>
+  </div>
+  <p class="body">Cada cliente solo ve una parte mínima del catálogo, y lo que no se le enseña no se vende.</p>
+  <div class="callout"><b>Objetivo:</b> para cada cliente, recomendar <b>12 artículos</b> con la mayor probabilidad de que los <b>compre en los 7 días siguientes</b>.</div>
+  <ul class="list" style="margin-top:12px">
+    <li><b>Uso:</b> una selección personalizada semanal, por ejemplo un email a los suscritos a <i>Fashion News</i> (~35 % de los clientes) o una sección "Para ti" en la app. El mismo modelo sirve para los dos canales.</li>
+    <li><b>Por qué 7 días y 12 artículos:</b> la moda cambia rápido, 12 artículos caben en un email o un carrusel, y es la formulación de la competición de Kaggle, así que hay una referencia pública con la que compararse.</li>
+  </ul>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><div class="badge">2</div><h2 class="panel-title">Formulación</h2></div>
+  <div class="grid3">
+    <div class="card"><h3>Feedback implícito</h3><p>Solo hay compras: ni valoraciones ni clics. "No compró" no significa "no le gusta": probablemente no lo vio.</p></div>
+    <div class="card"><h3>Problema de ranking</h3><p>La salida es una lista <b>ordenada</b> de 12 artículos por cliente: importa acertar y acertar arriba.</p></div>
+    <div class="card"><h3>Acierto</h3><p>Un artículo de la lista que el cliente compró esa semana. Se cuentan artículos distintos: tres unidades del mismo artículo son un acierto.</p></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><div class="badge green">3</div><h2 class="panel-title">Validación temporal, sin fugas</h2></div>
+  <div class="split">
+    <div class="tr">Entrenamiento<small>2018-09-20 → 2020-09-08</small></div>
+    <div class="va">Validación<small>09-09 → 09-15</small></div>
+    <div class="te">Test<small>09-16 → 09-22</small></div>
+  </div>
+  <ul class="list" style="margin-top:12px">
+    <li><b>Semanas de miércoles a martes</b>, alineadas con el último día de datos (martes 2020-09-22): todas tienen 7 días y no se pierde ninguna compra.</li>
+    <li><b>La validación compara modelos; el test se mira una sola vez</b>, al final. Para el test se reentrena con todo lo anterior al 2020-09-16.</li>
+    <li>El código evalúa por <b>fecha de corte</b>, así que se puede ampliar a <i>backtesting</i> (varias semanas de validación).</li>
+    <li><b>Nunca un split aleatorio</b> ni k-fold: el modelo aprendería del futuro.</li>
+  </ul>
+  <div class="callout green">La barrera del test es física, no de buena voluntad: el usuario de base de datos con el que se analiza no tiene permiso para leer esa semana (D-018). Detalle en <a href="datos.html">la capa de datos</a>.</div>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><div class="badge">4</div><h2 class="panel-title">Métricas</h2></div>
+  <table>
+    <thead><tr><th>Métrica</th><th>Qué mide</th></tr></thead>
+    <tbody>
+      <tr><td class="k">MAP@12 (principal)</td><td>aciertos y su posición en la lista</td></tr>
+      <tr><td class="k">Recall@12</td><td>qué parte de lo comprado aparece en los 12</td></tr>
+      <tr><td class="k">HitRate@12</td><td>% de clientes con al menos un acierto</td></tr>
+      <tr><td class="k">Cobertura</td><td>qué parte del catálogo llega a recomendarse (sesgo de popularidad)</td></tr>
+    </tbody>
+  </table>
+  <p class="body" style="margin-top:10px">Lo que importa es la <b>mejora sobre los baselines</b>, no el valor absoluto, que es bajo en este problema. Solo se evalúa a los clientes que compran en la semana.</p>
+  <a class="link-card" href="metricas.html">Laboratorio interactivo: cómo se calcula el MAP@12 <span>marca aciertos y mira cómo cambia la nota →</span></a>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><div class="badge red">5</div><h2 class="panel-title">Trampas identificadas y cómo se abordan</h2></div>
+  <table>
+    <thead><tr><th>Trampa</th><th>Cómo se aborda</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Fuga temporal</td><td>split por fechas; toda variable (popularidad, recompra, precio…) se calcula solo con datos anteriores al corte</td></tr>
+      <tr><td class="k">Mirar el test</td><td>el análisis excluye la semana 2020-09-16 → 09-22 (barrera de permisos)</td></tr>
+      <tr><td class="k">Clientes como foto final</td><td><code>customers</code> refleja el final del periodo: fuga leve, documentada como limitación</td></tr>
+      <tr><td class="k">Cold start</td><td>se cuantifica en el EDA; popularidad como plan B para quien no tiene historial</td></tr>
+      <tr><td class="k">Sesgo de popularidad</td><td>cobertura junto al MAP; comparación contra el baseline de popularidad</td></tr>
+      <tr><td class="k">Una semana atípica</td><td>ampliar a backtesting con varias semanas</td></tr>
+      <tr><td class="k">Significativo ≠ importante</td><td>con más de un millón de clientes, mirar el tamaño del efecto (intervalos por bootstrap)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><div class="badge slate">6</div><h2 class="panel-title">Limitaciones conocidas</h2></div>
+  <ul class="list">
+    <li><b>Sin euros:</b> el precio está normalizado y es el pagado en cada compra. No hay márgenes ni precio de catálogo, así que no se puede calcular un ROI real.</li>
+    <li><b>Acertar no es causar la venta:</b> la métrica offline no mide la incrementalidad. Medirla exigiría un test A/B en producción (un grupo de control sin recomendaciones frente a un grupo con ellas).</li>
+  </ul>
+</section>
+
+<footer style="margin-top:24px;padding-top:14px;border-top:1px solid #E2E8F0;font-size:12.5px;color:#64748B">hm-retail-rec · Fase 1 · Detalle completo en <a href="https://github.com/musero55/hm-retail-recomender/blob/main/docs/fase1_problema.md">docs/fase1_problema.md</a> y <a href="https://github.com/musero55/hm-retail-recomender/blob/main/docs/ADR.md">ADR.md</a></footer>
+<div class="author"><div>Proyecto de <b>Víctor Pastor</b> · Data Science</div><div class="links"><a href="https://www.linkedin.com/in/vpr94">LinkedIn ↗</a><a href="https://github.com/musero55">GitHub ↗</a></div></div>
+</div>
+</body>
+</html>

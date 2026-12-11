@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fase 3 · Métricas de evaluación del recomendador</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #F1F5F9; color: #1E293B; padding: 24px;
+    display: flex; justify-content: center; line-height: 1.55;
+  }
+  .infographic {
+    width: 100%; max-width: 1120px; background: #FFFFFF; border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); padding: 36px 40px; border: 1px solid #E2E8F0;
+  }
+  header {
+    border-bottom: 2px solid #E2E8F0; padding-bottom: 20px; margin-bottom: 28px;
+    display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;
+  }
+  header .kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #1D4ED8; margin-bottom: 6px; }
+  header h1 { font-size: 26px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; line-height: 1.2; }
+  header p { font-size: 15px; color: #475569; margin-top: 6px; max-width: 640px; }
+  .meta-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill { background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; }
+  .pill strong { color: #1D4ED8; }
+
+  .panel { border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 22px 24px; margin-bottom: 22px; }
+  .panel-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .badge { width: 30px; height: 30px; border-radius: 8px; background: #1D4ED8; color: #FFF; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .badge.green { background: #047857; } .badge.amber { background: #B45309; } .badge.slate { background: #475569; } .badge.red { background: #B91C1C; }
+  .panel-title { font-size: 18px; font-weight: 700; color: #0F172A; }
+  .question { font-size: 14px; font-style: italic; color: #1E40AF; margin: -6px 0 12px 42px; }
+  p.body { font-size: 14.5px; color: #334155; margin-bottom: 10px; }
+  code { font-family: Consolas, "SF Mono", Menlo, monospace; font-size: 13px; background: #F1F5F9; padding: 1px 5px; border-radius: 4px; color: #0F172A; }
+
+  /* Panel 1: relevante */
+  .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 8px; }
+  .box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px; }
+  .box h3 { font-size: 14px; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+  .box .sub { font-size: 12.5px; color: #64748B; margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 7px; border: 1px solid #CBD5E1; background: #FFF; color: #334155; }
+  .chip.hit { background: #DCFCE7; border-color: #16A34A; color: #14532D; }
+  .chip .pos { color: #94A3B8; font-weight: 700; margin-right: 4px; }
+  .chip.hit .pos { color: #15803D; }
+  .bag { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border: 2px dashed #CBD5E1; border-radius: 10px; background: #FFF; }
+
+  /* Panel 2: laboratorio */
+  .lab-controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 6px 0 14px; }
+  .slots { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin-bottom: 6px; }
+  .slot {
+    border: 2px solid #CBD5E1; border-radius: 9px; background: #FFF; cursor: pointer; padding: 8px 0 6px;
+    text-align: center; user-select: none; transition: background .12s, border-color .12s;
+  }
+  .slot:hover { border-color: #1D4ED8; }
+  .slot .n { font-size: 11px; color: #94A3B8; font-weight: 700; }
+  .slot .mark { font-size: 18px; font-weight: 800; color: #CBD5E1; line-height: 1.2; }
+  .slot.hit { background: #DCFCE7; border-color: #16A34A; }
+  .slot.hit .mark { color: #15803D; }
+  .slot.hit .n { color: #15803D; }
+  .hint { font-size: 12.5px; color: #64748B; margin-bottom: 14px; }
+  .stepper { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #334155; }
+  .stepper button, .presets button {
+    font: inherit; font-size: 13px; font-weight: 600; border: 1px solid #CBD5E1; background: #F8FAFC; color: #1E293B;
+    border-radius: 8px; padding: 5px 11px; cursor: pointer;
+  }
+  .stepper button:hover, .presets button:hover { border-color: #1D4ED8; color: #1D4ED8; }
+  .stepper .val { font-weight: 800; font-size: 18px; color: #1D4ED8; min-width: 28px; text-align: center; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .presets .label { font-size: 12.5px; color: #64748B; align-self: center; margin-right: 2px; }
+
+  .lab-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: #64748B; border-bottom: 2px solid #E2E8F0; padding: 6px 8px; }
+  td { border-bottom: 1px solid #F1F5F9; padding: 5px 8px; font-variant-numeric: tabular-nums; }
+  tr.is-hit td { background: #F0FDF4; }
+  tr.is-hit td.contrib { font-weight: 800; color: #15803D; }
+  td.muted { color: #CBD5E1; }
+  /* Fórmula (variante A): caja oscura compacta, fracciones y sumatorio con CSS */
+  .formula { background: #0F172A; color: #E2E8F0; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  .formula .lbl { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #94A3B8; font-weight: 700; margin-bottom: 6px; }
+  .formula .m { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 17px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .formula .m + .lbl { margin-top: 12px; }
+  .formula .fr { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; }
+  .formula .fr > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px; }
+  .formula .fr > span:last-child { padding: 1px 4px 0; }
+  .formula .hitn { color: #86EFAC; }
+  .formula .dn { color: #FCD34D; }
+  .formula .res { font-size: 22px; font-weight: 700; color: #86EFAC; }
+  .formula .sig { display: inline-flex; flex-direction: column; align-items: center; line-height: .9; font-size: 10px; color: #94A3B8; }
+  .formula .sig b { font-size: 24px; color: #E2E8F0; font-weight: 400; }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .metric { border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; background: #F8FAFC; }
+  .metric .name { font-size: 12px; font-weight: 700; color: #475569; }
+  .metric .v { font-size: 22px; font-weight: 800; color: #0F172A; font-variant-numeric: tabular-nums; }
+  .metric .how { font-size: 12px; color: #64748B; }
+  .metric.main { background: #EFF6FF; border-color: #93C5FD; }
+  .metric.main .v { color: #1D4ED8; }
+
+  /* Panel 3: min */
+  .min-table td, .min-table th { text-align: center; }
+  .min-table td:first-child, .min-table th:first-child { text-align: left; }
+  .ok { color: #15803D; font-weight: 800; }
+  .bad { color: #B91C1C; font-weight: 800; }
+  .callout { border-left: 4px solid #1D4ED8; background: #EFF6FF; padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 14px; color: #1E3A8A; margin-top: 12px; }
+  .callout.amber { border-color: #B45309; background: #FFFBEB; color: #78350F; }
+
+  /* Panel 4: MAP */
+  .bars { display: grid; gap: 6px; margin: 8px 0 4px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 60px; gap: 10px; align-items: center; font-size: 13px; }
+  .bar-track { background: #F1F5F9; border-radius: 6px; height: 16px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #60A5FA; border-radius: 6px; }
+  .bar-fill.g0 { background: #F59E0B; } .bar-fill.g1 { background: #60A5FA; } .bar-fill.g2 { background: #1D4ED8; }
+  .legend { display: flex; gap: 14px; font-size: 12.5px; color: #475569; margin-top: 6px; flex-wrap: wrap; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .tag.yes { background: #DCFCE7; color: #14532D; } .tag.no { background: #F1F5F9; color: #475569; } .tag.main { background: #DBEAFE; color: #1E3A8A; }
+  ul.traps { list-style: none; display: grid; gap: 10px; }
+  ul.traps li { font-size: 14px; color: #334155; padding-left: 26px; position: relative; }
+  ul.traps li::before { content: "!"; position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 50%; background: #FEE2E2; color: #B91C1C; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid #E2E8F0; font-size: 12.5px; color: #64748B; }
+
+  @media (max-width: 860px) {
+    .infographic { padding: 22px 18px; }
+    .two-cols, .lab-grid { grid-template-columns: 1fr; }
+    .slots { grid-template-columns: repeat(6, 1fr); }
+    .question { margin-left: 0; }
+  }
+</style>
+<link rel="stylesheet" href="assets/site.css">
+<meta name="description" content="Laboratorio interactivo del MAP@12: por qué premia acertar arriba y por qué divide entre min(compras, 12).">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fase 3 · Métricas de evaluación del recomendador">
+<meta property="og:description" content="Laboratorio interactivo del MAP@12: por qué premia acertar arriba y por qué divide entre min(compras, 12).">
+<meta property="og:image" content="https://musero55.github.io/hm-retail-recomender/img/og-portada.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://musero55.github.io/hm-retail-recomender/metricas.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+</head>
+<body>
+<div class="infographic">
+<nav class="site-nav"><a class="brand" href="index.html">hm-retail-rec</a><a href="index.html">Inicio</a><a href="datos.html">Datos</a><a href="fase1.html">1 · Problema</a><a href="fase2.html">2 · EDA</a><a href="fase3.html" class="on">3 · Evaluación</a><a class="gh" href="https://github.com/musero55/hm-retail-recomender">Código en GitHub ↗</a></nav>
+
+<header>
+  <div>
+    <div class="kicker">Fase 3 · Evaluación</div>
+    <h1>Métricas de evaluación del recomendador</h1>
+    <p>Qué mide cada métrica, por qué el MAP@12 premia acertar arriba y por qué divide entre <code>min(compras, 12)</code>.</p>
+  </div>
+  <div class="meta-pills">
+    <span class="pill">K = <strong>12</strong> artículos</span>
+    <span class="pill">Relevante = <strong>comprado en los 7 días</strong></span>
+    <span class="pill">Métrica principal: <strong>MAP@12</strong></span>
+  </div>
+</header>
+
+<!-- 1 · Relevante -->
+<section class="panel">
+  <div class="panel-header"><div class="badge">1</div><div class="panel-title">Qué es "relevante"</div></div>
+  <div class="question">¿Contra qué se compara la recomendación?</div>
+  <p class="body">Para cada cliente evaluado hay dos cosas. La <b>recomendación</b>: los 12 artículos que propone el modelo, en orden. La <b>respuesta</b>: los artículos distintos que el cliente compró de verdad en los 7 días siguientes al corte. Un artículo es <b>relevante</b> si está en la respuesta, y un <b>acierto</b> es una recomendación que es relevante.</p>
+  <div class="two-cols">
+    <div class="box">
+      <h3>Recomendación · 12 posiciones</h3>
+      <div class="sub">Lo que propone el modelo. La posición cuenta: la 1 es lo primero que ve el cliente.</div>
+      <div class="chips">
+        <span class="chip hit"><span class="pos">1</span>Vestido A</span>
+        <span class="chip"><span class="pos">2</span>Camiseta B</span>
+        <span class="chip hit"><span class="pos">3</span>Vaquero C</span>
+        <span class="chip"><span class="pos">4</span>Jersey D</span>
+        <span class="chip"><span class="pos">5</span>Falda E</span>
+        <span class="chip"><span class="pos">6</span>…</span>
+        <span class="chip"><span class="pos">12</span>Bolso L</span>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Respuesta · lo que compró en la semana</h3>
+      <div class="sub">Lo que pasó de verdad. Sin posiciones: solo importa si un artículo está o no.</div>
+      <div class="bag">
+        <span class="chip hit">Vestido A</span>
+        <span class="chip hit">Vaquero C</span>
+        <span class="chip">Calcetines X</span>
+      </div>
+      <div class="sub" style="margin-top:8px">3 artículos relevantes. Calcetines X no se recomendó: no es un acierto, pero cuenta para el recall.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · Laboratorio -->
+<section class="panel">
+  <div class="panel-header"><div class="badge green">2</div><div class="panel-title">Laboratorio: un cliente, sus 12 posiciones</div></div>
+  <div class="question">¿Cómo cambia la nota según dónde están los aciertos?</div>
+
+  <div class="slots" id="slots"></div>
+  <div class="hint">Haz clic en una posición para marcarla como acierto (✓) o fallo (·).</div>
+
+  <div class="lab-controls">
+    <div class="stepper">
+      Artículos distintos comprados <b>|R|</b>:
+      <button type="button" id="rMinus">−</button>
+      <span class="val" id="rVal">2</span>
+      <button type="button" id="rPlus">+</button>
+    </div>
+    <div class="presets">
+      <span class="label">Ejemplos:</span>
+      <button type="button" data-hits="1,3" data-r="2">Aciertos arriba</button>
+      <button type="button" data-hits="11,12" data-r="2">Mismos aciertos, abajo</button>
+      <button type="button" data-hits="1,2" data-r="2">Compra 2, perfecto</button>
+      <button type="button" data-hits="1,2,3,4,5,6,7,8,9,10,11,12" data-r="20">Compra 20, 12 aciertos</button>
+      <button type="button" data-hits="3" data-r="4">Un acierto en la 3</button>
+      <button type="button" data-hits="" data-r="3">Sin aciertos</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div>
+      <table>
+        <thead><tr><th>k</th><th>¿Acierto?</th><th>Aciertos hasta k</th><th>P(k)</th><th>Suma al AP</th></tr></thead>
+        <tbody id="ptable"></tbody>
+      </table>
+    </div>
+    <div>
+      <div class="formula">
+        <div class="lbl">Fórmula</div>
+        <div class="m">AP@12 =
+          <span class="fr"><span>1</span><span>min(|<i>R</i>|, 12)</span></span>
+          <span class="sig"><span>12</span><b>Σ</b><span>k=1</span></span>
+          <span><i>P</i>(<i>k</i>) · acierto(<i>k</i>)</span>
+        </div>
+        <div class="lbl">Con este cliente</div>
+        <div class="m" id="formula"></div>
+      </div>
+      <div class="metrics">
+        <div class="metric main"><div class="name">AP@12</div><div class="v" id="mAP">–</div><div class="how">media de P(k) en los aciertos, ÷ min(|R|, 12)</div></div>
+        <div class="metric"><div class="name">Precision@12</div><div class="v" id="mP">–</div><div class="how">aciertos ÷ 12</div></div>
+        <div class="metric"><div class="name">Recall@12</div><div class="v" id="mR">–</div><div class="how">aciertos ÷ |R|</div></div>
+        <div class="metric"><div class="name">HitRate@12</div><div class="v" id="mH">–</div><div class="how">1 si hay al menos un acierto</div></div>
+        <div class="metric"><div class="name">RR (para el MRR)</div><div class="v" id="mRR">–</div><div class="how">1 ÷ posición del primer acierto</div></div>
+        <div class="metric"><div class="name">Aciertos posibles</div><div class="v" id="mMax">–</div><div class="how">min(|R|, 12)</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout">Compara "Aciertos arriba" con "Mismos aciertos, abajo": dos aciertos en los dos casos, la misma Precision, el mismo Recall y el mismo HitRate. Solo el AP (y el RR) bajan. Es la única de estas métricas que mira <b>todas</b> las posiciones de los aciertos.</div>
+</section>
+
+<!-- 3 · Por qué el min -->
+<section class="panel">
+  <div class="panel-header"><div class="badge amber">3</div><div class="panel-title">Por qué se divide entre min(|R|, 12)</div></div>
+  <div class="question">El recomendador siempre da 12. ¿Por qué no se divide siempre entre 12?</div>
+  <p class="body">Porque el número de aciertos posibles <b>no</b> es siempre 12. Depende de cuánto compró el cliente: quien compra 2 artículos no puede dar más de 2 aciertos, y quien compra 20 no puede dar más de 12, porque solo hay 12 huecos. El denominador es ese máximo, <b>min(|R|, 12)</b>, y cambia de un cliente a otro. Así, una recomendación perfecta saca un AP de 1 en todos los casos.</p>
+  <table class="min-table">
+    <thead><tr><th>Cliente con recomendación perfecta</th><th>Aciertos posibles</th><th>÷ 12 siempre</th><th>÷ |R| siempre</th><th>÷ min(|R|, 12)</th></tr></thead>
+    <tbody>
+      <tr><td>Compra 2, están en las posiciones 1 y 2</td><td>2</td><td class="bad">0,17</td><td class="ok">1</td><td class="ok">1</td></tr>
+      <tr><td>Compra 12, acierta las 12</td><td>12</td><td class="ok">1</td><td class="ok">1</td><td class="ok">1</td></tr>
+      <tr><td>Compra 20, acierta las 12</td><td>12</td><td class="ok">1</td><td class="bad">0,60</td><td class="ok">1</td></tr>
+    </tbody>
+  </table>
+  <div class="callout amber"><b>÷ 12 siempre</b> castiga al modelo porque el cliente compró poco. <b>÷ |R| siempre</b> lo castiga por no meter 20 artículos en 12 huecos. Solo <b>÷ min(|R|, 12)</b> mide lo bien que se ha hecho con lo que era posible, y deja a todos los clientes en la misma escala de 0 a 1 para poder promediarlos.</div>
+</section>
+
+<!-- 4 · De AP a MAP -->
+<section class="panel">
+  <div class="panel-header"><div class="badge">4</div><div class="panel-title">De AP a MAP@12: media de clientes, y por grupo</div></div>
+  <div class="question">¿Qué número sale al final?</div>
+  <p class="body">El <b>MAP@12</b> (<i>Mean Average Precision</i>) es la media de los AP@12 de todos los clientes evaluados: solo los que compran en la semana. A un cliente que no recibe recomendaciones le cuenta un AP de 0. Como cada cliente lleva su grupo de historial, la misma media se puede hacer por grupo. Así se ve si el modelo falla con los nuevos o con los habituales.</p>
+  <div class="bars" id="toyBars"></div>
+  <div class="legend">
+    <span><span class="dot" style="background:#F59E0B"></span>Sin historial (0)</span>
+    <span><span class="dot" style="background:#60A5FA"></span>Poco historial (1–4)</span>
+    <span><span class="dot" style="background:#1D4ED8"></span>Historial amplio (5+)</span>
+  </div>
+  <p class="body" style="margin-top:10px" id="toyMap"></p>
+  <p class="body" style="font-size:12.5px;color:#64748B">Ejemplo de juguete con 6 clientes inventados, no son resultados del proyecto.</p>
+</section>
+
+<!-- 5 · Comparativa -->
+<section class="panel">
+  <div class="panel-header"><div class="badge slate">5</div><div class="panel-title">Las métricas de un vistazo</div></div>
+  <table>
+    <thead><tr><th>Métrica</th><th>Pregunta que responde</th><th>¿Mira el orden?</th><th>En el proyecto</th></tr></thead>
+    <tbody>
+      <tr><td><b>MAP@12</b></td><td>¿Acierta, y acierta arriba? Media de la precisión en cada acierto, en la escala de lo posible.</td><td><span class="tag yes">sí, todas las posiciones</span></td><td><span class="tag main">principal</span></td></tr>
+      <tr><td>Precision@12</td><td>De los 12 recomendados, ¿qué fracción compró?</td><td><span class="tag no">no</span></td><td>—</td></tr>
+      <tr><td>Recall@12</td><td>De lo que compró, ¿qué fracción estaba en los 12?</td><td><span class="tag no">no</span></td><td><span class="tag yes">secundaria</span></td></tr>
+      <tr><td>HitRate@12</td><td>¿Qué % de clientes tiene al menos un acierto?</td><td><span class="tag no">no</span></td><td><span class="tag yes">secundaria</span></td></tr>
+      <tr><td>MRR</td><td>¿En qué posición aparece el <b>primer</b> acierto? Media de 1 ÷ esa posición.</td><td><span class="tag yes">solo el primero</span></td><td>—</td></tr>
+      <tr><td>NDCG@12</td><td>Como el MAP, premia acertar arriba, pero con un descuento logarítmico por posición.</td><td><span class="tag yes">sí</span></td><td>—</td></tr>
+      <tr><td>Cobertura</td><td>¿Cuántos artículos distintos del catálogo llega a recomendar? Mide el sesgo de popularidad.</td><td><span class="tag no">no</span></td><td><span class="tag yes">secundaria</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><b>MAP y MRR no son lo mismo.</b> El MRR solo mira el primer acierto: con aciertos en las posiciones 1 y 12 da lo mismo que con aciertos en la 1 y la 2. El AP cuenta los dos. <b>"Precisión en los puntos de recall"</b> es otra forma de decir AP: cada acierto es un punto donde sube el recall, se mide P(k) en cada uno y se hace la media.</div>
+</section>
+
+<!-- 6 · Trampas -->
+<section class="panel">
+  <div class="panel-header"><div class="badge red">6</div><div class="panel-title">Trampas al leer estas métricas</div></div>
+  <ul class="traps">
+    <li><b>Un MAP@12 muy por debajo de 1 es normal.</b> El catálogo tiene más de 100.000 artículos y cada cliente compra unos pocos a la semana. El MAP se compara con el de los baselines, no con 1.</li>
+    <li><b>Solo mide a quien compra.</b> Los clientes evaluados son los que compran en la semana. El MAP@12 no dice nada de quien recibe el email y no compra.</li>
+    <li><b>La media global esconde grupos.</b> Si el 74 % de los clientes tiene historial amplio, el MAP global se parece sobre todo al suyo. Por eso se desglosa por grupo de historial.</li>
+    <li><b>Acierto offline ≠ venta provocada.</b> Si recomiendas algo que el cliente iba a comprar de todos modos, el MAP sube, pero el email no ha cambiado nada. Medir el efecto real exige un experimento (A/B), fuera del alcance de una evaluación offline.</li>
+    <li><b>Las 12 recomendaciones tienen que ser distintas.</b> Repetir un artículo ocupa un hueco sin poder aportar un segundo acierto.</li>
+  </ul>
+</section>
+
+<footer>hm-retail-rec · apuntes de la Fase 3 · Fórmula: AP@12 = (1 / min(|R|, 12)) · Σ<sub>k=1..12</sub> P(k) · acierto(k)</footer>
+</div>
+
+<script>
+(function () {
+  const K = 12;
+  const hits = Array(K).fill(false);
+  let R = 2;
+  hits[0] = true; hits[2] = true;
+
+  const fmt = (x, d = 3) => x.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const frac = (a, b) => `${a}/${b}`;
+  const nHits = () => hits.filter(Boolean).length;
+
+  const slotsEl = document.getElementById("slots");
+  for (let i = 0; i < K; i++) {
+    const s = document.createElement("div");
+    s.className = "slot";
+    s.innerHTML = `<div class="n">${i + 1}</div><div class="mark">·</div>`;
+    s.addEventListener("click", () => {
+      hits[i] = !hits[i];
+      if (nHits() > R) R = nHits();          // no se puede acertar más de lo que compró
+      render();
+    });
+    slotsEl.appendChild(s);
+  }
+
+  document.getElementById("rMinus").addEventListener("click", () => { R = Math.max(1, nHits(), R - 1); render(); });
+  document.getElementById("rPlus").addEventListener("click", () => { R = Math.min(40, R + 1); render(); });
+  document.querySelectorAll(".presets button").forEach(b => b.addEventListener("click", () => {
+    hits.fill(false);
+    (b.dataset.hits ? b.dataset.hits.split(",") : []).forEach(p => hits[+p - 1] = true);
+    R = +b.dataset.r;
+    render();
+  }));
+
+  function render() {
+    const slots = slotsEl.children;
+    let acc = 0, sum = 0, first = null;
+    const rows = [], terms = [];
+    for (let i = 0; i < K; i++) {
+      const k = i + 1, h = hits[i];
+      slots[i].classList.toggle("hit", h);
+      slots[i].querySelector(".mark").textContent = h ? "✓" : "·";
+      if (h) {
+        acc++; sum += acc / k; if (first === null) first = k;
+        terms.push(`<span class="hitn">${acc}/${k}</span>`);
+      }
+      rows.push(`<tr class="${h ? "is-hit" : ""}"><td>${k}</td><td>${h ? "✓" : "·"}</td><td>${acc}</td>` +
+        `<td>${frac(acc, k)} = ${fmt(acc / k, 2)}</td>` +
+        `<td class="contrib ${h ? "" : "muted"}">${h ? fmt(acc / k, 2) : "no suma"}</td></tr>`);
+    }
+    document.getElementById("ptable").innerHTML = rows.join("");
+
+    const denom = Math.min(R, K);
+    const ap = sum / denom;
+    document.getElementById("rVal").textContent = R;
+    const numer = terms.length ? terms.join(" + ") : "0";
+    document.getElementById("formula").innerHTML =
+      `AP@12 = <span class="fr"><span>${numer}</span><span class="dn">min(${R}, 12)</span></span>` +
+      ` = <span class="fr"><span>${fmt(sum)}</span><span>${denom}</span></span>` +
+      ` = <span class="res">${fmt(ap)}</span>`;
+    document.getElementById("mAP").textContent = fmt(ap);
+    document.getElementById("mP").textContent = `${acc}/12 = ${fmt(acc / K, 2)}`;
+    document.getElementById("mR").textContent = `${acc}/${R} = ${fmt(acc / R, 2)}`;
+    document.getElementById("mH").textContent = acc > 0 ? "1" : "0";
+    document.getElementById("mRR").textContent = first ? `1/${first} = ${fmt(1 / first, 2)}` : "0";
+    document.getElementById("mMax").textContent = denom;
+  }
+  render();
+
+  // Ejemplo de juguete: AP por cliente → MAP global y por grupo
+  const toy = [
+    { c: "Cliente 1", g: 2, ap: 0.50 }, { c: "Cliente 2", g: 2, ap: 0.00 },
+    { c: "Cliente 3", g: 2, ap: 0.25 }, { c: "Cliente 4", g: 1, ap: 0.10 },
+    { c: "Cliente 5", g: 1, ap: 0.00 }, { c: "Cliente 6", g: 0, ap: 0.05 },
+  ];
+  document.getElementById("toyBars").innerHTML = toy.map(t =>
+    `<div class="bar-row"><span>${t.c}</span><div class="bar-track"><div class="bar-fill g${t.g}" style="width:${t.ap * 100}%"></div></div><span>${fmt(t.ap, 2)}</span><div class="author"><div>Proyecto de <b>Víctor Pastor</b> · Data Science</div><div class="links"><a href="https://www.linkedin.com/in/vpr94">LinkedIn ↗</a><a href="https://github.com/musero55">GitHub ↗</a></div></div>
+</div>`
+  ).join("");
+  const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+  const byG = g => mean(toy.filter(t => t.g === g).map(t => t.ap));
+  document.getElementById("toyMap").innerHTML =
+    `<b>MAP@12 global</b> = media de los 6 = <b>${fmt(mean(toy.map(t => t.ap)))}</b> · ` +
+    `por grupo: sin historial <b>${fmt(byG(0))}</b> · poco historial <b>${fmt(byG(1))}</b> · historial amplio <b>${fmt(byG(2))}</b>.`;
+})();
+</script>
+</body>
+</html>

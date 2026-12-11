@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fase 3 · Evaluación y baselines · hm-retail-rec</title>
+<link rel="stylesheet" href="assets/site.css">
+<meta name="description" content="Cómo se evalúa cada fecha de corte, el MAP@12 y el primer listón: el baseline de popularidad.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fase 3 · Evaluación y baselines · hm-retail-rec">
+<meta property="og:description" content="Cómo se evalúa cada fecha de corte, el MAP@12 y el primer listón: el baseline de popularidad.">
+<meta property="og:image" content="https://musero55.github.io/hm-retail-recomender/img/og-portada.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://musero55.github.io/hm-retail-recomender/fase3.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+</head>
+<body class="page">
+<div class="infographic">
+<nav class="site-nav"><a class="brand" href="index.html">hm-retail-rec</a><a href="index.html">Inicio</a><a href="datos.html">Datos</a><a href="fase1.html">1 · Problema</a><a href="fase2.html">2 · EDA</a><a href="fase3.html" class="on">3 · Evaluación</a><a class="gh" href="https://github.com/musero55/hm-retail-recomender">Código en GitHub ↗</a></nav>
+<header>
+  <div>
+    <div class="kicker">Fase 3 · En curso</div>
+    <h1>Cómo se evalúa y cuál es el listón</h1>
+    <p>Primero se monta la evaluación (qué hay que acertar en cada fecha de corte y cómo se puntúa), después los baselines: recomendadores por reglas cuyo MAP@12 tendrá que superar el modelo.</p>
+  </div>
+  <div class="meta-pills">
+    <span class="pill wip">En curso</span>
+    <span class="pill">Notebook <strong>03</strong></span>
+  </div>
+</header>
+<div class="tldr"><div class="tl">TL;DR · En resumen</div><ul><li><b>Evaluación montada:</b> respuesta por fecha de corte, grupos de historial y MAP@12 comprobado (recomendación perfecta = 1, ninguna = 0).</li><li><b>Primer listón:</b> popularidad con ventana de 1 semana, elegida con cortes de entrenamiento. MAP@12 = 0,0069 en validación.</li><li><b>Falta:</b> el baseline de recompra + popularidad y el diagnóstico (artículos nuevos, cobertura).</li></ul></div>
+
+
+<section class="panel">
+  <div class="panel-header"><div class="badge">1</div><h2 class="panel-title">Qué hay que acertar en cada corte</h2><span class="pill done" style="margin-left:auto">✓ Hecho</span></div>
+  <p class="body">Una fecha de corte (un miércoles) hace de "hoy". Para cada corte se preparan dos cosas, siempre con la misma regla: lo que usa el recomendador sale solo de antes del corte; la respuesta, de los 7 días siguientes.</p>
+  <div class="grid2">
+    <div class="card"><h3>La respuesta</h3><p>Los artículos <b>distintos</b> que compró cada cliente en la semana que empieza en el corte (<code>corte ≤ t_dat &lt; corte + 7</code>). Solo se evalúa a quien compra esa semana.</p></div>
+    <div class="card"><h3>El grupo de historial</h3><p>Semanas con compra <b>antes</b> del corte de cada cliente evaluado: sin historial (0) · poco (1–4) · amplio (5 o más). Sirve para leer la nota por grupos.</p></div>
+  </div>
+  <div class="grid3" style="margin-top:14px">
+    <div class="card"><div class="stat">72.019</div><div class="stat-l">clientes evaluados en la validación</div></div>
+    <div class="card"><div class="stat">227.910</div><div class="stat-l">pares cliente–artículo que acertar</div></div>
+    <div class="card"><div class="stat">7,5 · 18,7 · 73,8 %</div><div class="stat-l">sin historial · poco · amplio</div></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><div class="badge">2</div><h2 class="panel-title">Cómo se puntúa: MAP@12</h2><span class="pill done" style="margin-left:auto">✓ Hecho</span></div>
+  <p class="body">Para cada cliente, el AP@12 premia acertar y acertar arriba, y divide entre los aciertos posibles, <code>min(compras, 12)</code>, para que una recomendación perfecta valga 1 compre el cliente mucho o poco. El MAP@12 es la media de todos los clientes evaluados; quien no recibe recomendaciones cuenta como 0.</p>
+  <ul class="list">
+    <li><b>Comprobaciones de los extremos:</b> si a cada cliente se le "recomienda" justo lo que compró, el MAP@12 sale 1; sin recomendaciones, 0.</li>
+    <li><b>La función falla a propósito</b> si un cliente evaluado no tiene compras o si un recomendador repite artículos: son fallos de otra pieza y no deben corregirse en silencio.</li>
+    <li>Devuelve el AP de cada cliente, para poder desglosar la nota por grupo de historial.</li>
+  </ul>
+  <a class="link-card" href="metricas.html">Laboratorio interactivo del MAP@12 <span>marca aciertos en las 12 posiciones y mira cómo cambia la nota →</span></a>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><div class="badge green">3</div><h2 class="panel-title">Baseline 1: popularidad</h2><span class="pill done" style="margin-left:auto">✓ Hecho</span></div>
+  <p class="body">Los 12 artículos comprados por más <b>clientes distintos</b> en las últimas <b>W</b> semanas antes del corte, los mismos para todos. W se elige con los 4 últimos cortes de entrenamiento, cada uno evaluado con su propia semana siguiente; la validación se mide una sola vez, con la W elegida.</p>
+  <figure><a href="img/popularidad_eleccion_w.png" target="_blank" rel="noopener"><img src="img/popularidad_eleccion_w.png" alt="MAP@12 de popularidad por corte y según W"></a></figure>
+  <table style="margin-top:14px">
+    <thead><tr><th>Corte</th><th class="num">W = 1</th><th class="num">W = 2</th><th class="num">W = 4</th></tr></thead>
+    <tbody>
+      <tr><td class="k">2020-08-12</td><td class="num">0,0033</td><td class="num">0,0033</td><td class="num">0,0033</td></tr>
+      <tr><td class="k">2020-08-19</td><td class="num">0,0080</td><td class="num">0,0044</td><td class="num">0,0031</td></tr>
+      <tr><td class="k">2020-08-26</td><td class="num">0,0067</td><td class="num">0,0061</td><td class="num">0,0055</td></tr>
+      <tr><td class="k">2020-09-02</td><td class="num">0,0068</td><td class="num">0,0063</td><td class="num">0,0057</td></tr>
+      <tr class="win"><td class="k">Media</td><td class="num"><b>0,0062</b></td><td class="num">0,0050</td><td class="num">0,0044</td></tr>
+    </tbody>
+  </table>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><div class="stat">0,0069</div><div class="stat-l">MAP@12 en validación (2020-09-09) con W = 1</div></div>
+    <div class="card"><h3>Lectura</h3><p>Una semana de ventana gana en tres de los cuatro cortes y empata en el primero: en moda, lo reciente predice mejor lo que se va a comprar. El orden de magnitud coincide con el baseline de popularidad de referencia de la competición de Kaggle.</p></div>
+  </div>
+  <div class="callout amber"><b>Limitación:</b> los cuatro cortes son de la misma época (agosto–septiembre de 2020) y el MAP@12 varía mucho de una semana a otra. "W = 1" vale para esta época; en rebajas o Black Friday podría cambiar.</div>
+  <a class="link-card" href="baseline_popularidad.html">Cómo se construye el baseline de popularidad <span>ejemplo interactivo, semanas de cada corte y trampas que evita →</span></a>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><div class="badge amber">4</div><h2 class="panel-title">Lo que falta en esta fase</h2><span class="pill wip" style="margin-left:auto">Pendiente</span></div>
+  <div class="grid3">
+    <div class="card"><h3>Baseline 2: recompra + popularidad</h3><p>Primero los productos que el cliente ya compró en las últimas N semanas, ordenados por recencia; después se rellena con populares hasta 12.</p></div>
+    <div class="card"><h3>Diagnóstico</h3><p>Techo por artículos nuevos (qué parte de lo comprado no se había vendido nunca antes del corte) y cobertura del catálogo de cada baseline.</p></div>
+    <div class="card"><h3>Lectura por grupos</h3><p>MAP@12 por grupo de historial, Recall@12 y HitRate@12 de cada baseline. El mejor marca el listón del modelo.</p></div>
+  </div>
+</section>
+
+<footer style="margin-top:24px;padding-top:14px;border-top:1px solid #E2E8F0;font-size:12.5px;color:#64748B">hm-retail-rec · Fase 3 · Código en <a href="https://github.com/musero55/hm-retail-recomender/blob/main/notebooks/03_baselines.ipynb">notebooks/03_baselines.ipynb</a></footer>
+<div class="author"><div>Proyecto de <b>Víctor Pastor</b> · Data Science</div><div class="links"><a href="https://www.linkedin.com/in/vpr94">LinkedIn ↗</a><a href="https://github.com/musero55">GitHub ↗</a></div></div>
+</div>
+</body>
+</html>

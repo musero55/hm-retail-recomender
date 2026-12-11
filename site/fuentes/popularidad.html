@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Popularidad: lo que más se compra ahora</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #F1F5F9;
+    color: #1E293B;
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+    line-height: 1.5;
+  }
+  .infographic {
+    width: 100%;
+    max-width: 1120px;
+    background: #FFFFFF;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    padding: 36px 40px;
+    border: 1px solid #E2E8F0;
+  }
+  header {
+    border-bottom: 2px solid #E2E8F0;
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  header .kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #1D4ED8;
+    margin-bottom: 6px;
+  }
+  header h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  header p {
+    font-size: 15px;
+    color: #475569;
+    margin-top: 6px;
+    max-width: 640px;
+  }
+  .meta-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  .pill strong { color: #1D4ED8; }
+
+  .panel {
+    background: #FFFFFF;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin-bottom: 22px;
+  }
+  .panel:last-child { margin-bottom: 0; }
+  .panel-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .badge {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: #1D4ED8;
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .badge.green { background: #047857; }
+  .badge.amber { background: #B45309; }
+  .badge.slate { background: #475569; }
+  .badge.red { background: #B91C1C; }
+  .panel-title { font-size: 18px; font-weight: 700; color: #0F172A; }
+  .question {
+    font-size: 14px;
+    font-style: italic;
+    color: #1E40AF;
+    margin: -6px 0 12px 42px;
+  }
+  .panel-desc { font-size: 14px; color: #475569; margin-bottom: 14px; }
+  h3 {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 18px 0 8px;
+  }
+  ul.points { padding-left: 20px; font-size: 13.5px; color: #334155; }
+  ul.points li { margin-bottom: 5px; }
+
+  .callout {
+    display: block;
+    background: #EFF6FF;
+    border-left: 4px solid #1D4ED8;
+    color: #1E3A8A;
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    margin-top: 12px;
+  }
+  .callout.green { background: #ECFDF5; border-left-color: #047857; color: #064E3B; }
+  .callout.amber { background: #FFFBEB; border-left-color: #D97706; color: #78350F; }
+  .callout.red { background: #FEF2F2; border-left-color: #B91C1C; color: #7F1D1D; }
+
+  /* Tarjetas de cifras */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 6px 0 4px; }
+  .stat {
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #F8FAFC;
+  }
+  .stat .label { font-size: 12px; color: #64748B; font-weight: 600; }
+  .stat .value { font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.01em; }
+  .stat .note { font-size: 11.5px; color: #64748B; }
+
+  /* Conceptos */
+  .concepts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .concept {
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #F8FAFC;
+  }
+  .concept h4 { font-size: 13.5px; color: #0F172A; margin-bottom: 4px; }
+  .concept p { font-size: 12.5px; color: #475569; }
+  .concept code, td code, li code, p code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    background: #EEF2FF;
+    color: #3730A3;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  /* Figuras */
+  figure { margin: 10px 0 4px; }
+  figure img {
+    width: 100%;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    display: block;
+  }
+  figcaption { font-size: 12px; color: #64748B; margin-top: 6px; }
+
+  /* Tablas */
+  .table-wrap { overflow-x: auto; border: 1px solid #CBD5E1; border-radius: 10px; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+  thead th {
+    background: #F8FAFC;
+    color: #334155;
+    font-weight: 700;
+    padding: 9px 12px;
+    border-bottom: 1.5px solid #CBD5E1;
+    white-space: nowrap;
+  }
+  tbody td { padding: 8px 12px; border-bottom: 1px solid #E2E8F0; color: #1E293B; }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th.num { text-align: right; }
+  .up { color: #047857; font-weight: 700; }
+  .down { color: #B91C1C; font-weight: 700; }
+  tr.key td { background: #FFFBEB; }
+
+  /* Composición */
+  .compo { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; margin-top: 8px; }
+  .compo-box { border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 14px 16px; background: #F8FAFC; }
+  .compo-box h4 { font-size: 14px; margin-bottom: 8px; color: #0F172A; }
+  .compo-row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; border-bottom: 1px dashed #E2E8F0; }
+  .compo-row:last-child { border-bottom: none; font-weight: 800; }
+  .compo-arrow { align-self: center; font-size: 24px; font-weight: 800; color: #1D4ED8; }
+
+  /* Ventanas candidatas */
+  .windows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+  .window { border: 1.5px solid #93C5FD; border-radius: 10px; padding: 12px 14px; background: #EFF6FF; }
+  .window .n { font-size: 12px; font-weight: 800; color: #1D4ED8; text-transform: uppercase; letter-spacing: 0.06em; }
+  .window h4 { font-size: 14px; color: #0F172A; margin: 2px 0 4px; }
+  .window p { font-size: 12.5px; color: #334155; }
+
+  /* Preguntas de entrevista */
+  details {
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    background: #F8FAFC;
+  }
+  details summary { cursor: pointer; font-weight: 700; font-size: 13.5px; color: #0F172A; }
+  details p { font-size: 13px; color: #334155; margin-top: 8px; }
+
+  .glossary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; font-size: 13px; }
+  .glossary div { padding: 6px 0; border-bottom: 1px solid #F1F5F9; }
+  .glossary strong { color: #0F172A; }
+
+  svg { display: block; width: 100%; height: auto; }
+
+  @media (max-width: 860px) {
+    .stats, .concepts, .windows, .glossary { grid-template-columns: 1fr 1fr; }
+    .compo { grid-template-columns: 1fr; }
+    .compo-arrow { transform: rotate(90deg); justify-self: center; }
+  }
+  .back { display: inline-block; font-size: 13px; font-weight: 700; color: #1D4ED8; text-decoration: none; margin-bottom: 14px; }
+  .back:hover { text-decoration: underline; }
+  .status { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+  .status.done { background: #ECFDF5; color: #047857; border: 1px solid #6EE7B7; }
+  .status.todo { background: #FFFBEB; color: #92400E; border: 1px solid #FCD34D; }
+  pre { background: #0F172A; color: #E2E8F0; border-radius: 10px; padding: 14px 16px; font-size: 12.5px; overflow-x: auto; margin-top: 8px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+  .step { border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 12px 14px; background: #F8FAFC; }
+  .step .n { font-size: 12px; font-weight: 800; color: #1D4ED8; letter-spacing: 0.06em; text-transform: uppercase; }
+  .step h4 { font-size: 14px; color: #0F172A; margin: 2px 0 4px; }
+  .step p { font-size: 12.5px; color: #334155; }
+  .nav { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .nav a { font-size: 12.5px; font-weight: 700; color: #334155; text-decoration: none; border: 1px solid #CBD5E1; border-radius: 999px; padding: 4px 12px; background: #F8FAFC; }
+  .nav a.on, .nav a:hover { color: #1D4ED8; border-color: #93C5FD; background: #EFF6FF; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+<meta name="description" content="Sistema de recomendación de moda con datos reales de H&M: cómo se construye cada fuente de candidatos y cuánto aporta.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Popularidad: lo que más se compra ahora">
+<meta property="og:description" content="Sistema de recomendación de moda con datos reales de H&M: cómo se construye cada fuente de candidatos y cuánto aporta.">
+<meta property="og:image" content="https://musero55.github.io/hm-retail-recomender/img/og-portada.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://musero55.github.io/hm-retail-recomender/fuentes/popularidad.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+</head>
+<body>
+<div class="infographic">
+<nav class="site-nav"><a class="brand" href="../index.html">hm-retail-rec</a><a href="../index.html" class="on">Inicio</a><a href="../datos.html">Datos</a><a href="../fase1.html">1 · Problema</a><a href="../fase2.html">2 · EDA</a><a href="../fase3.html">3 · Evaluación</a><a class="gh" href="https://github.com/musero55/hm-retail-recomender">Código en GitHub ↗</a></nav>
+  <a class="back" href="../index.html">← Arquitectura del recomendador</a>
+  <header>
+    <div>
+      <div class="kicker">Fuente de candidatos · No personalizada</div>
+      <h1>Popularidad: lo que más se compra ahora</h1>
+      <p>La moda va por oleadas: lo que mucha gente compra esta semana tiene muchas papeletas de venderse la siguiente.</p>
+      <div class="nav"><a href="popularidad.html" class="on">Popularidad</a><a href="recompra.html">Recompra</a><a href="afinidad.html">Afinidad</a><a href="cocompra.html">Co-compra</a></div>
+    </div>
+    <div class="meta-pills"><span class="pill">Tipo: <strong>no personalizado</strong></span><span class="status done">Baseline medido · Fase 3</span></div>
+  </header>
+  <section class="panel">
+    <div class="panel-header"><div class="badge ">1</div><h2 class="panel-title">Qué propone</h2></div>
+    <p class="panel-desc">Los artículos comprados por más <strong>clientes distintos</strong> en las últimas <strong>W semanas</strong> antes del corte. Los mismos para todos los clientes.</p>
+    <ul class="points">
+      <li><strong>Clientes distintos, no unidades:</strong> una compra de 500 unidades no convierte un artículo en popular.</li>
+      <li><strong>Solo artículos vendidos antes del corte:</strong> el catálogo es una foto final e incluye artículos posteriores (R-09).</li>
+      <li><strong>Doble papel:</strong> fallback para el 7,5 % de compradores sin historial y relleno hasta 12 en el resto.</li>
+    </ul>
+  </section>
+  <section class="panel">
+    <div class="panel-header"><div class="badge ">2</div><h2 class="panel-title">Qué se ha medido</h2></div>
+    <p class="panel-desc"><span class="status done">Hecho · Fase 3</span></p>
+    <ul class="points">
+      <li><strong>Cuántas semanas mirar:</strong> W = 1 gana en tres de los cuatro cortes de entrenamiento y empata en el otro. MAP@12 medio 0,0062 frente a 0,0050 (W = 2) y 0,0044 (W = 4): en moda, lo reciente predice mejor.</li>
+      <li><strong>Como recomendador por sí sola</strong> (los mismos 12 para todos): MAP@12 = 0,0069 en la semana de validación. Es el primer listón.</li>
+      <li><strong>Pendiente:</strong> concentración y cobertura del catálogo (sesgo de popularidad).</li>
+    </ul>
+    <p class="panel-desc" style="margin-top:10px"><a href="../fase3.html">Detalle en la Fase 3 →</a> · <a href="../baseline_popularidad.html">cómo se construye →</a></p>
+  </section>
+<div class="author"><div>Proyecto de <b>Víctor Pastor</b> · Data Science</div><div class="links"><a href="https://www.linkedin.com/in/vpr94">LinkedIn ↗</a><a href="https://github.com/musero55">GitHub ↗</a></div></div>
+</div>
+</body>
+</html>

@@ -6,6 +6,8 @@ For every customer, recommend the **12 articles they are most likely to buy in t
 
 **Stack:** Python · SQL · PostgreSQL on AWS RDS · AWS S3 · IAM · pandas · psycopg 3 · boto3
 
+**Project website (in Spanish), updated phase by phase:** <https://musero55.github.io/hm-retail-recomender/>
+
 Detailed documentation, in Spanish, lives in [`docs/`](docs/).
 
 ## The business problem

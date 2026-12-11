@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fase 3 · Cómo se construye el baseline de popularidad</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #F1F5F9; color: #1E293B; padding: 24px;
+    display: flex; justify-content: center; line-height: 1.55;
+  }
+  .infographic { width: 100%; max-width: 1120px; background: #FFF; border-radius: 16px; box-shadow: 0 10px 30px rgba(15,23,42,.08); padding: 36px 40px; border: 1px solid #E2E8F0; }
+  header { border-bottom: 2px solid #E2E8F0; padding-bottom: 20px; margin-bottom: 28px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+  header .kicker { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #1D4ED8; margin-bottom: 6px; }
+  header h1 { font-size: 26px; font-weight: 800; color: #0F172A; letter-spacing: -.02em; line-height: 1.2; }
+  header p { font-size: 15px; color: #475569; margin-top: 6px; max-width: 640px; }
+  .meta-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill { background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; }
+  .pill strong { color: #1D4ED8; }
+
+  .panel { border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 22px 24px; margin-bottom: 22px; }
+  .panel-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .badge { width: 30px; height: 30px; border-radius: 8px; background: #1D4ED8; color: #FFF; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .badge.green { background: #047857; } .badge.amber { background: #B45309; } .badge.slate { background: #475569; } .badge.red { background: #B91C1C; }
+  .panel-title { font-size: 18px; font-weight: 700; color: #0F172A; }
+  .question { font-size: 14px; font-style: italic; color: #1E40AF; margin: -6px 0 12px 42px; }
+  code { font-family: Consolas, "SF Mono", Menlo, monospace; font-size: 12.5px; background: #F1F5F9; padding: 1px 5px; border-radius: 4px; color: #0F172A; }
+  .callout { border-left: 4px solid #1D4ED8; background: #EFF6FF; padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 14px; color: #1E3A8A; margin-top: 12px; }
+  .callout.amber { border-color: #B45309; background: #FFFBEB; color: #78350F; }
+  .callout.green { border-color: #047857; background: #ECFDF5; color: #064E3B; }
+  .sub-title { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #64748B; margin-bottom: 8px; }
+
+  /* 1 · Receta con iconos */
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .step { text-align: center; position: relative; }
+  .step .ico { width: 84px; height: 84px; margin: 0 auto 8px; border-radius: 20px; background: #EFF6FF; display: flex; align-items: center; justify-content: center; }
+  .step:nth-child(5) .ico { background: #ECFDF5; }
+  .step h3 { font-size: 14px; color: #0F172A; }
+  .step p { font-size: 12.5px; color: #64748B; margin-top: 2px; }
+  .step:not(:last-child)::after { content: ""; position: absolute; top: 42px; right: -14px; width: 14px; height: 2px; background: #CBD5E1; }
+  .step:not(:last-child)::before { content: ""; position: absolute; top: 38px; right: -14px; border: 5px solid transparent; border-left-color: #CBD5E1; border-right: 0; }
+
+  /* Controles */
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 4px 0 14px; }
+  .seg { display: inline-flex; border: 1px solid #CBD5E1; border-radius: 9px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 13px; font-weight: 600; border: 0; background: #FFF; color: #334155; padding: 6px 12px; cursor: pointer; border-right: 1px solid #E2E8F0; }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: #1D4ED8; color: #FFF; }
+  .ctl-label { font-size: 13px; color: #475569; font-weight: 600; }
+  .ctl-note { font-size: 12.5px; color: #64748B; }
+
+  /* 2 · Juguete */
+  .toy { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: start; }
+  svg text { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .rank-row { display: grid; grid-template-columns: 26px 26px 1fr; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .rank-pos { width: 24px; height: 24px; border-radius: 50%; background: #E2E8F0; color: #475569; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .rank-row.top .rank-pos { background: #16A34A; color: #FFF; }
+  .rank-art { font-weight: 800; color: #0F172A; font-size: 15px; text-align: center; }
+  .bars .b { height: 16px; border-radius: 0 4px 4px 0; display: flex; align-items: center; padding-left: 6px; font-size: 11.5px; font-weight: 700; color: #FFF; min-width: 22px; transition: width .35s; }
+  .bars .b.cli { background: #257de0; }
+  .rank-row.top .bars .b.cli { background: #16A34A; }
+  .bars .b.uni { background: transparent; border: 1.5px dashed #94A3B8; color: #64748B; height: 12px; margin-top: 3px; font-weight: 600; }
+  .key { display: flex; gap: 14px; font-size: 12px; color: #475569; margin: 4px 0 10px; flex-wrap: wrap; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  /* 3 · Línea temporal */
+  .timeline { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 6px 0; }
+  .wk { border-radius: 8px; padding: 8px 4px; text-align: center; font-size: 12px; border: 1.5px solid #E2E8F0; background: #F8FAFC; color: #94A3B8; position: relative; }
+  .wk .d { font-weight: 700; font-size: 12.5px; }
+  .wk .l { font-size: 10.5px; margin-top: 2px; min-height: 14px; }
+  .wk.past { background: #DBEAFE; border-color: #60A5FA; color: #1E3A8A; }
+  .wk.answer { background: #DCFCE7; border-color: #16A34A; color: #14532D; }
+  .wk.cut::before { content: ""; position: absolute; left: -4px; top: -6px; bottom: -6px; width: 3px; background: #0F172A; border-radius: 2px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: #475569; margin-top: 8px; }
+  .legend .sw { border: 1.5px solid; }
+  .explain { margin-top: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 14px; font-size: 14px; color: #334155; }
+
+  /* 4 · Protocolo visual */
+  .proto { display: grid; grid-template-columns: 1.55fr 54px 0.9fr; gap: 0; align-items: center; }
+  .strips { display: grid; gap: 6px; }
+  .strip { display: grid; grid-template-columns: 72px repeat(9, 1fr); gap: 3px; align-items: center; }
+  .strip .lab { font-size: 12px; font-weight: 700; color: #475569; }
+  .strip .c { height: 22px; border-radius: 5px; background: #F1F5F9; }
+  .strip .c.p { background: #93C5FD; }
+  .strip .c.a { background: #4ADE80; }
+  .strip.val { margin-top: 10px; padding-top: 10px; border-top: 2px dashed #CBD5E1; }
+  .strip.val .c.a { background: #FACC15; }
+  .strip .c.a.star { display: flex; align-items: center; justify-content: center; font-size: 13px; color: #713F12; }
+  .weeks-axis { display: grid; grid-template-columns: 72px repeat(9, 1fr); gap: 3px; font-size: 10.5px; color: #94A3B8; text-align: center; margin-top: 4px; }
+  .arrow-col { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94A3B8; font-size: 26px; font-weight: 800; }
+  .avg-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; }
+  .avg-bars { display: flex; align-items: flex-end; gap: 14px; height: 120px; padding: 0 6px; border-bottom: 2px solid #CBD5E1; }
+  .avg-bars .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .avg-bars .bar { width: 100%; border-radius: 6px 6px 0 0; display: flex; align-items: flex-start; justify-content: center; color: #FFF; font-weight: 800; font-size: 15px; padding-top: 4px; }
+  .avg-labels { display: flex; gap: 14px; padding: 6px 6px 0; }
+  .avg-labels div { flex: 1; text-align: center; font-size: 12px; font-weight: 700; color: #334155; }
+  .avg-card .cap { font-size: 12px; color: #64748B; margin-top: 8px; text-align: center; }
+
+  .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .why .card { border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #334155; border: 1px solid #E2E8F0; background: #FFF; }
+  .why .card b { display: block; color: #0F172A; font-size: 13.5px; margin-bottom: 2px; }
+  .why .card.bad { border-color: #FCA5A5; background: #FEF2F2; }
+  .why .card.good { border-color: #86EFAC; background: #F0FDF4; }
+
+  /* 5 · SQL */
+  pre.sql { background: #0F172A; color: #E2E8F0; border-radius: 10px; padding: 12px 14px; font-family: Consolas, Menlo, monospace; font-size: 12.5px; overflow-x: auto; line-height: 1.6; }
+  pre.sql .k { color: #93C5FD; } pre.sql .c { color: #94A3B8; } pre.sql .p { color: #FCD34D; }
+  pre.sql .n { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: #1D4ED8; color: #FFF; font-size: 11px; font-weight: 800; text-align: center; line-height: 18px; margin-right: 6px; }
+
+  /* 6 · Trampas en tarjetas */
+  .traps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .trap { border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; background: #FFF; }
+  .trap .ti { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .trap .ti .ic { width: 34px; height: 34px; border-radius: 9px; background: #FEF2F2; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .trap .ti b { font-size: 14px; color: #0F172A; line-height: 1.25; }
+  .trap p { font-size: 12.8px; color: #475569; }
+  .trap .ok { margin-top: 8px; font-size: 12px; font-weight: 700; color: #15803D; }
+  .trap.limit .ti .ic { background: #FFFBEB; }
+  .trap.limit .ok { color: #B45309; }
+  footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid #E2E8F0; font-size: 12.5px; color: #64748B; }
+
+  @media (max-width: 900px) {
+    .infographic { padding: 22px 18px; }
+    .flow { grid-template-columns: repeat(2, 1fr); } .step::after, .step::before { display: none; }
+    .toy, .proto, .why, .traps { grid-template-columns: 1fr; }
+    .arrow-col { transform: rotate(90deg); margin: 6px 0; }
+    .timeline { grid-template-columns: repeat(5, 1fr); }
+    .question { margin-left: 0; }
+  }
+</style>
+<link rel="stylesheet" href="assets/site.css">
+<meta name="description" content="Cómo se construye el baseline de popularidad: ventana W, clientes distintos y elección de W sin mirar la validación.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fase 3 · Cómo se construye el baseline de popularidad">
+<meta property="og:description" content="Cómo se construye el baseline de popularidad: ventana W, clientes distintos y elección de W sin mirar la validación.">
+<meta property="og:image" content="https://musero55.github.io/hm-retail-recomender/img/og-portada.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://musero55.github.io/hm-retail-recomender/baseline_popularidad.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+</head>
+<body>
+<div class="infographic">
+<nav class="site-nav"><a class="brand" href="index.html">hm-retail-rec</a><a href="index.html">Inicio</a><a href="datos.html">Datos</a><a href="fase1.html">1 · Problema</a><a href="fase2.html">2 · EDA</a><a href="fase3.html" class="on">3 · Evaluación</a><a class="gh" href="https://github.com/musero55/hm-retail-recomender">Código en GitHub ↗</a></nav>
+
+<header>
+  <div>
+    <div class="kicker">Fase 3 · Baseline 1</div>
+    <h1>Cómo se construye el baseline de popularidad</h1>
+    <p>Los 12 artículos que más clientes distintos compraron en las últimas W semanas antes del corte, los mismos para todos.</p>
+  </div>
+  <div class="meta-pills">
+    <span class="pill">K = <strong>12</strong></span>
+    <span class="pill">W candidatas: <strong>1 · 2 · 4</strong> semanas</span>
+    <span class="pill">Se cuenta: <strong>clientes distintos</strong></span>
+  </div>
+</header>
+
+<!-- 1 · Receta -->
+<section class="panel">
+  <div class="panel-header"><div class="badge">1</div><div class="panel-title">La receta en cinco pasos</div></div>
+  <div class="flow">
+    <div class="step">
+      <div class="ico"><svg width="46" height="46" viewBox="0 0 46 46" fill="none"><rect x="5" y="9" width="36" height="32" rx="5" stroke="#1D4ED8" stroke-width="2.5"/><path d="M5 17h36" stroke="#1D4ED8" stroke-width="2.5"/><path d="M14 5v8M32 5v8" stroke="#1D4ED8" stroke-width="2.5" stroke-linecap="round"/><rect x="19" y="23" width="9" height="9" rx="2" fill="#1D4ED8"/></svg></div>
+      <h3>Fecha de corte</h3><p>un miércoles = "hoy"</p>
+    </div>
+    <div class="step">
+      <div class="ico"><svg width="54" height="46" viewBox="0 0 54 46" fill="none"><rect x="3" y="16" width="8" height="14" rx="2" fill="#CBD5E1"/><rect x="13" y="16" width="8" height="14" rx="2" fill="#93C5FD"/><rect x="23" y="16" width="8" height="14" rx="2" fill="#93C5FD"/><rect x="33" y="16" width="8" height="14" rx="2" fill="#4ADE80"/><path d="M12 10h20M12 10v4M32 10v4" stroke="#1D4ED8" stroke-width="2.5" stroke-linecap="round"/><path d="M32 8v30" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/><text x="22" y="42" font-size="9" font-weight="700" fill="#1D4ED8" text-anchor="middle">W</text></svg></div>
+      <h3>Ventana de W semanas</h3><p>solo pasado: <code>t_dat &lt; corte</code></p>
+    </div>
+    <div class="step">
+      <div class="ico"><svg width="50" height="46" viewBox="0 0 50 46" fill="none"><circle cx="14" cy="14" r="6" fill="#1D4ED8"/><circle cx="34" cy="14" r="6" fill="#1D4ED8"/><path d="M4 34c0-6 4.5-10 10-10s10 4 10 10M24 34c0-6 4.5-10 10-10s10 4 10 10" stroke="#1D4ED8" stroke-width="2.5" stroke-linecap="round"/><rect x="30" y="30" width="18" height="14" rx="4" fill="#0F172A"/><text x="39" y="41" font-size="10" font-weight="800" fill="#FFF" text-anchor="middle">2</text></svg></div>
+      <h3>Contar clientes distintos</h3><p>por artículo, no unidades</p>
+    </div>
+    <div class="step">
+      <div class="ico"><svg width="50" height="46" viewBox="0 0 50 46" fill="none"><rect x="18" y="8" width="14" height="32" rx="2" fill="#16A34A"/><rect x="3" y="18" width="14" height="22" rx="2" fill="#4ADE80"/><rect x="33" y="24" width="14" height="16" rx="2" fill="#86EFAC"/><text x="25" y="22" font-size="11" font-weight="800" fill="#FFF" text-anchor="middle">1</text><text x="10" y="32" font-size="11" font-weight="800" fill="#14532D" text-anchor="middle">2</text><text x="40" y="35" font-size="11" font-weight="800" fill="#14532D" text-anchor="middle">3</text></svg></div>
+      <h3>Top 12</h3><p>empate → id menor</p>
+    </div>
+    <div class="step">
+      <div class="ico"><svg width="54" height="46" viewBox="0 0 54 46" fill="none"><rect x="18" y="3" width="18" height="14" rx="3" fill="#16A34A"/><path d="M21 8h12M21 12h8" stroke="#FFF" stroke-width="2" stroke-linecap="round"/><path d="M27 17v6M27 23H9v5M27 23h18v5M27 23v5" stroke="#047857" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="34" r="5" fill="#047857"/><circle cx="27" cy="34" r="5" fill="#047857"/><circle cx="45" cy="34" r="5" fill="#047857"/></svg></div>
+      <h3>La misma lista a todos</h3><p>y <code>map_at_k</code> la evalúa</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · Juguete -->
+<section class="panel">
+  <div class="panel-header"><div class="badge green">2</div><div class="panel-title">Ejemplo de juguete: corte el miércoles 19/08, top 3</div></div>
+  <div class="question">Cambia W y mira qué compras entran y cómo cambia el podio.</div>
+  <div class="controls">
+    <span class="ctl-label">Ventana W:</span>
+    <div class="seg" id="toyW"><button type="button" data-w="1" class="on">1 semana</button><button type="button" data-w="2">2 semanas</button></div>
+    <span class="ctl-note">Datos inventados · cada punto es una compra (cliente c1…c6)</span>
+  </div>
+  <div class="toy">
+    <div>
+      <div class="sub-title">Compras en el tiempo, por artículo</div>
+      <svg id="toyChart" viewBox="0 0 600 285" width="100%"></svg>
+    </div>
+    <div>
+      <div class="sub-title">Ranking dentro de la ventana</div>
+      <div class="key">
+        <span><span class="sw" style="background:#257de0"></span>clientes distintos (lo que cuenta)</span>
+        <span><span class="sw" style="border:1.5px dashed #94A3B8"></span>unidades (no cuenta)</span>
+      </div>
+      <div id="toyRank"></div>
+      <div class="callout green" id="toyNote"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Línea temporal -->
+<section class="panel">
+  <div class="panel-header"><div class="badge">3</div><div class="panel-title">Qué semanas mira cada corte</div></div>
+  <div class="question">Elige un corte y una W.</div>
+  <div class="controls">
+    <span class="ctl-label">Corte:</span><div class="seg" id="tlCut"></div>
+    <span class="ctl-label">W:</span>
+    <div class="seg" id="tlW"><button type="button" data-w="1" class="on">1</button><button type="button" data-w="2">2</button><button type="button" data-w="4">4</button></div>
+  </div>
+  <div class="timeline" id="timeline"></div>
+  <div class="legend">
+    <span><span class="sw" style="background:#DBEAFE;border-color:#60A5FA"></span>se cuenta (pasado)</span>
+    <span><span class="sw" style="background:#DCFCE7;border-color:#16A34A"></span>respuesta (se evalúa)</span>
+    <span><span class="sw" style="background:#F8FAFC;border-color:#E2E8F0"></span>no se usa</span>
+    <span><b style="color:#0F172A">|</b> corte</span>
+  </div>
+  <div class="explain" id="tlExplain"></div>
+</section>
+
+<!-- 4 · Protocolo -->
+<section class="panel">
+  <div class="panel-header"><div class="badge amber">4</div><div class="panel-title">Cómo se elige W sin mirar la validación</div></div>
+  <div class="controls">
+    <span class="ctl-label">Ver las ventanas con W =</span>
+    <div class="seg" id="prW"><button type="button" data-w="1" class="on">1</button><button type="button" data-w="2">2</button><button type="button" data-w="4">4</button></div>
+  </div>
+  <div class="proto">
+    <div>
+      <div class="sub-title">① Cuatro cortes de entrenamiento, cada uno con su semana siguiente</div>
+      <div class="strips" id="strips"></div>
+      <div class="weeks-axis" id="weeksAxis"></div>
+    </div>
+    <div class="arrow-col">→</div>
+    <div class="avg-card">
+      <div class="sub-title">② MAP@12 medio por W</div>
+      <div class="avg-bars">
+        <div class="col"><div class="bar" style="height:85%;background:#257de0">?</div></div>
+        <div class="col"><div class="bar" style="height:65%;background:#f47230">?</div></div>
+        <div class="col"><div class="bar" style="height:50%;background:#00b894">?</div></div>
+      </div>
+      <div class="avg-labels"><div>W = 1</div><div>W = 2</div><div>W = 4</div></div>
+      <div class="cap">gana la barra más alta · ③ esa W, y solo esa, se mide en la validación <b>★</b></div>
+    </div>
+  </div>
+  <div class="why">
+    <div class="card good"><b>✓ Cortes de entrenamiento</b>Son los ejercicios resueltos: se pueden probar todas las W que haga falta.</div>
+    <div class="card good"><b>✓ Validación, una vez</b>Es el examen: se mide con la W ya elegida y da el resultado del baseline.</div>
+    <div class="card bad"><b>✗ Elegir W con la validación</b>Te quedarías con la W que mejor le fue a <i>esa</i> semana: el número ya no es una medida limpia.</div>
+  </div>
+</section>
+
+<!-- 5 · SQL -->
+<section class="panel">
+  <div class="panel-header"><div class="badge slate">5</div><div class="panel-title">La receta en SQL</div></div>
+<pre class="sql"><span class="k">SELECT</span> article_idx,
+       <span class="k">COUNT(DISTINCT</span> customer_idx<span class="k">)</span> <span class="k">AS</span> clientes   <span class="c"><span class="n">3</span>clientes distintos, no unidades</span>
+<span class="k">FROM</span> transactions_dev
+<span class="k">WHERE</span> t_dat &gt;= <span class="p">%(inicio)s</span>                          <span class="c"><span class="n">2</span>inicio = corte − W semanas</span>
+  <span class="k">AND</span> t_dat &lt;  <span class="p">%(fecha_corte)s</span>                     <span class="c"><span class="n">1</span>solo pasado: el día del corte ya es respuesta</span>
+<span class="k">GROUP BY</span> article_idx
+<span class="k">ORDER BY</span> clientes <span class="k">DESC</span>, article_idx              <span class="c"><span class="n">4</span>empate → id menor (reproducible)</span>
+<span class="k">LIMIT</span> <span class="p">%(k)s</span>                                        <span class="c"><span class="n">4</span>los 12 primeros</span></pre>
+</section>
+
+<!-- 6 · Trampas -->
+<section class="panel">
+  <div class="panel-header"><div class="badge red">6</div><div class="panel-title">Trampas que esta receta evita</div></div>
+  <div class="traps">
+    <div class="trap">
+      <div class="ti"><div class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="13" rx="2" fill="none" stroke="#B91C1C" stroke-width="2"/><path d="M10 2v16" stroke="#B91C1C" stroke-width="2.5"/></svg></div><b>Fuga por el día del corte</b></div>
+      <p>El miércoles del corte ya es respuesta. Con <code>&lt;=</code> se contarían compras que hay que adivinar.</p>
+      <div class="ok">✓ <code>t_dat &lt; corte</code></div>
+    </div>
+    <div class="trap">
+      <div class="ti"><div class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="7" r="4" fill="#B91C1C"/><path d="M3 18c0-4 3-6 7-6s7 2 7 6" stroke="#B91C1C" stroke-width="2" fill="none"/></svg></div><b>Contar unidades</b></div>
+      <p>Un cliente que compra 10 unidades no hace popular un artículo (en el ejemplo, D frente a B).</p>
+      <div class="ok">✓ <code>COUNT(DISTINCT customer_idx)</code></div>
+    </div>
+    <div class="trap">
+      <div class="ti"><div class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 2l2.5 5 5.5.8-4 3.9.9 5.5L10 14.6 5.1 17.2l.9-5.5-4-3.9 5.5-.8z" fill="#B91C1C"/></svg></div><b>Artículos que aún no existían (R-09)</b></div>
+      <p>El catálogo incluye artículos posteriores al corte; ninguno puede tener ventas antes del corte.</p>
+      <div class="ok">✓ por construcción</div>
+    </div>
+    <div class="trap">
+      <div class="ti"><div class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="8" width="6" height="9" rx="1" fill="#B91C1C"/><rect x="11" y="8" width="6" height="9" rx="1" fill="#B91C1C"/><path d="M6 4h8" stroke="#B91C1C" stroke-width="2"/></svg></div><b>Empates al azar</b></div>
+      <p>Sin un segundo criterio, dos ejecuciones podrían dar listas y MAP distintos.</p>
+      <div class="ok">✓ <code>ORDER BY clientes DESC, article_idx</code></div>
+    </div>
+    <div class="trap">
+      <div class="ti"><div class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="#B91C1C" stroke-width="2"/><circle cx="10" cy="10" r="2.5" fill="#B91C1C"/></svg></div><b>Elegir W con la validación</b></div>
+      <p>Se ajusta a una sola semana y el resultado deja de ser limpio.</p>
+      <div class="ok">✓ W con 4 cortes de entrenamiento</div>
+    </div>
+    <div class="trap limit">
+      <div class="ti"><div class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 2L19 18H1z" fill="#F59E0B"/><path d="M10 8v4M10 14.5v.5" stroke="#FFF" stroke-width="2" stroke-linecap="round"/></svg></div><b>Lo que no hace</b></div>
+      <p>Da lo mismo a todos: un cliente con 80 semanas de historial recibe lo mismo que uno nuevo.</p>
+      <div class="ok">→ por eso es el listón mínimo</div>
+    </div>
+  </div>
+</section>
+
+<footer>hm-retail-rec · apuntes de la Fase 3 · Notebook 03, sección 3 · <code>popularidad(fecha_corte, semanas, k=12)</code> + <code>map_at_k(respuesta_corte, recomendaciones, k=12)</code> · datos de los ejemplos inventados</footer>
+</div>
+
+<script>
+(function () {
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const fmt = d => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const NS = "http://www.w3.org/2000/svg";
+
+  // ---------- 2 · Ejemplo de juguete ----------
+  const CUT = new Date(2020, 7, 19);
+  const raw = [
+    ["2020-08-06","c1","A",1],["2020-08-06","c2","A",1],["2020-08-07","c3","A",1],["2020-08-08","c4","A",1],
+    ["2020-08-09","c1","B",1],["2020-08-10","c5","C",1],
+    ["2020-08-12","c2","B",1],["2020-08-13","c3","B",1],["2020-08-14","c6","B",1],
+    ["2020-08-15","c4","D",3],["2020-08-16","c5","D",1],
+    ["2020-08-17","c1","E",1],["2020-08-18","c6","C",1],
+    ["2020-08-19","c2","A",1],["2020-08-20","c3","E",1],
+  ].map(([d, c, a, u]) => ({ d: new Date(d + "T00:00:00"), c, a, u }));
+  const ARTS = ["A", "B", "C", "D", "E"];
+  const D0 = new Date(2020, 7, 5), NDAYS = 17;            // 05/08 → 21/08
+  const X0 = 40, X1 = 590, Y0 = 22, LANE = 42;
+  const xOf = d => X0 + ((d - D0) / 864e5 + 0.5) * (X1 - X0) / NDAYS;
+  let toyW = 1;
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function renderToyChart() {
+    const svg = document.getElementById("toyChart");
+    svg.innerHTML = "";
+    const start = addDays(CUT, -7 * toyW);
+    const yTop = Y0 - 6, yBot = Y0 + LANE * ARTS.length - 4;
+    // zonas
+    svg.appendChild(el("rect", { x: xOf(start) - (X1 - X0) / NDAYS / 2, y: yTop, width: xOf(CUT) - xOf(start), height: yBot - yTop, fill: "#DBEAFE", rx: 6 }));
+    svg.appendChild(el("rect", { x: xOf(CUT) - (X1 - X0) / NDAYS / 2, y: yTop, width: X1 - xOf(CUT) + (X1 - X0) / NDAYS / 2, height: yBot - yTop, fill: "#FEE2E2", rx: 6 }));
+    svg.appendChild(el("text", { x: (xOf(start) + xOf(CUT)) / 2 - 10, y: 12, "font-size": 11, "font-weight": 700, fill: "#1D4ED8", "text-anchor": "middle" }, `se cuenta (W = ${toyW})`));
+    svg.appendChild(el("text", { x: (xOf(CUT) + X1) / 2, y: 12, "font-size": 11, "font-weight": 700, fill: "#B91C1C", "text-anchor": "middle" }, "respuesta"));
+    const cx = xOf(CUT) - (X1 - X0) / NDAYS / 2;
+    svg.appendChild(el("line", { x1: cx, x2: cx, y1: yTop - 4, y2: yBot + 4, stroke: "#0F172A", "stroke-width": 2.5 }));
+    // carriles
+    ARTS.forEach((a, i) => {
+      const y = Y0 + LANE * i + LANE / 2 - 4;
+      svg.appendChild(el("line", { x1: X0, x2: X1, y1: y, y2: y, stroke: "#E2E8F0", "stroke-width": 1 }));
+      svg.appendChild(el("text", { x: 14, y: y + 5, "font-size": 15, "font-weight": 800, fill: "#0F172A", "text-anchor": "middle" }, a));
+    });
+    // puntos
+    raw.forEach(r => {
+      const y = Y0 + LANE * ARTS.indexOf(r.a) + LANE / 2 - 4, x = xOf(r.d);
+      const fut = r.d >= CUT, inW = !fut && r.d >= start;
+      const fill = fut ? "#FFF" : inW ? "#257de0" : "#CBD5E1";
+      const stroke = fut ? "#DC2626" : "#FFF";
+      svg.appendChild(el("circle", { cx: x, cy: y, r: 11, fill, stroke, "stroke-width": 2, "stroke-dasharray": fut ? "3 2" : "" }));
+      svg.appendChild(el("text", { x, y: y + 4, "font-size": 9.5, "font-weight": 700, fill: inW ? "#FFF" : fut ? "#DC2626" : "#64748B", "text-anchor": "middle" }, r.c));
+      if (r.u > 1) svg.appendChild(el("text", { x, y: y - 15, "font-size": 11, "font-weight": 800, fill: "#1E3A8A", "text-anchor": "middle" }, `×${r.u} ud.`));
+    });
+    // eje de días
+    for (let i = 0; i < NDAYS; i += 2) {
+      const d = addDays(D0, i);
+      svg.appendChild(el("text", { x: xOf(d), y: yBot + 18, "font-size": 10, fill: "#94A3B8", "text-anchor": "middle" }, fmt(d)));
+    }
+    svg.appendChild(el("text", { x: cx, y: yBot + 34, "font-size": 11, "font-weight": 800, fill: "#0F172A", "text-anchor": "middle" }, "▲ corte (mié 19/08)"));
+  }
+
+  function renderToyRank() {
+    const start = addDays(CUT, -7 * toyW);
+    const agg = {};
+    raw.filter(r => r.d >= start && r.d < CUT).forEach(r => {
+      agg[r.a] = agg[r.a] || { a: r.a, cli: new Set(), u: 0 };
+      agg[r.a].cli.add(r.c); agg[r.a].u += r.u;
+    });
+    const rank = Object.values(agg).sort((x, y) => y.cli.size - x.cli.size || x.a.localeCompare(y.a));
+    const max = 4;
+    document.getElementById("toyRank").innerHTML = rank.map((r, i) => `
+      <div class="rank-row ${i < 3 ? "top" : ""}">
+        <div class="rank-pos">${i + 1}</div><div class="rank-art">${r.a}</div>
+        <div class="bars">
+          <div class="b cli" style="width:${100 * r.cli.size / max}%">${r.cli.size}</div>
+          <div class="b uni" style="width:${100 * r.u / max}%">${r.u} ud.</div>
+        </div>
+      </div>`).join("");
+    document.getElementById("toyNote").innerHTML = toyW === 1
+      ? `Podio con W = 1: <b>${rank.slice(0, 3).map(r => r.a).join(" · ")}</b>. D tiene más unidades que B, pero menos clientes. C y E empatan: gana C por id menor.`
+      : `Podio con W = 2: <b>${rank.slice(0, 3).map(r => r.a).join(" · ")}</b>. Entra A, muy vendido hace dos semanas pero nada en la última. ¿Seguirá de moda? Eso es lo que decide W.`;
+  }
+
+  document.querySelectorAll("#toyW button").forEach(b => b.addEventListener("click", () => {
+    toyW = +b.dataset.w;
+    document.querySelectorAll("#toyW button").forEach(x => x.classList.toggle("on", x === b));
+    renderToyChart(); renderToyRank();
+  }));
+  renderToyChart(); renderToyRank();
+
+  // ---------- 3 · Línea temporal ----------
+  const VAL = new Date(2020, 8, 9);
+  const CUTS = [new Date(2020, 7, 12), new Date(2020, 7, 19), new Date(2020, 7, 26), new Date(2020, 8, 2), VAL];
+  const WEEKS = Array.from({ length: 10 }, (_, i) => addDays(new Date(2020, 6, 15), 7 * i));
+  let cut = CUTS[3], tlW = 1;
+  const cutSeg = document.getElementById("tlCut");
+  cutSeg.innerHTML = CUTS.map((c, i) => `<button type="button" data-i="${i}" class="${c === cut ? "on" : ""}">${fmt(c)}${c === VAL ? " · validación" : ""}</button>`).join("");
+  cutSeg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    cut = CUTS[+b.dataset.i]; cutSeg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderTl();
+  }));
+  document.querySelectorAll("#tlW button").forEach(b => b.addEventListener("click", () => {
+    tlW = +b.dataset.w; document.querySelectorAll("#tlW button").forEach(x => x.classList.toggle("on", x === b)); renderTl();
+  }));
+  function renderTl() {
+    const start = addDays(cut, -7 * tlW);
+    document.getElementById("timeline").innerHTML = WEEKS.map(w => {
+      const past = w >= start && w < cut, ans = +w === +cut;
+      const lab = past ? "se cuenta" : ans ? "respuesta" : (+w === +VAL ? "validación" : "");
+      return `<div class="wk ${past ? "past" : ""} ${ans ? "answer cut" : ""}"><div class="d">${fmt(w)}</div><div class="l">${lab}</div></div>`;
+    }).join("");
+    const isVal = +cut === +VAL;
+    document.getElementById("tlExplain").innerHTML =
+      `<b>Corte ${fmt(cut)} · W = ${tlW}:</b> se cuenta del <b>${fmt(start)}</b> al <b>${fmt(addDays(cut, -1))}</b> → se evalúa con las compras del <b>${fmt(cut)}</b> al <b>${fmt(addDays(cut, 6))}</b>. ` +
+      (isVal ? `Corte de <b>validación</b>: una sola vez, con la W ya elegida.` : `Corte de <b>entrenamiento</b>: su MAP@12 entra en la media que elige W.`);
+  }
+  renderTl();
+
+  // ---------- 4 · Protocolo ----------
+  const PW = Array.from({ length: 9 }, (_, i) => addDays(new Date(2020, 6, 15), 7 * i));   // 15/07 → 09/09
+  let prW = 1;
+  document.querySelectorAll("#prW button").forEach(b => b.addEventListener("click", () => {
+    prW = +b.dataset.w; document.querySelectorAll("#prW button").forEach(x => x.classList.toggle("on", x === b)); renderStrips();
+  }));
+  function strip(c, isVal) {
+    const start = addDays(c, -7 * prW);
+    const cells = PW.map(w => {
+      const p = w >= start && w < c, a = +w === +c;
+      return `<div class="c ${p ? "p" : ""} ${a ? "a" : ""} ${a && isVal ? "star" : ""}">${a && isVal ? "★" : ""}</div>`;
+    }).join("");
+    return `<div class="strip ${isVal ? "val" : ""}"><div class="lab">${isVal ? "validación" : "corte " + fmt(c)}</div>${cells}</div>`;
+  }
+  function renderStrips() {
+    document.getElementById("strips").innerHTML = CUTS.slice(0, 4).map(c => strip(c, false)).join("") + strip(VAL, true);
+  }
+  document.getElementById("weeksAxis").innerHTML = `<div></div>` + PW.map(w => `<div>${fmt(w)}<div class="author"><div>Proyecto de <b>Víctor Pastor</b> · Data Science</div><div class="links"><a href="https://www.linkedin.com/in/vpr94">LinkedIn ↗</a><a href="https://github.com/musero55">GitHub ↗</a></div></div>
+</div>`).join("");
+  renderStrips();
+})();
+</script>
+</body>
+</html>
