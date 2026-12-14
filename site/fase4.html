@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fase 4 · Candidatos y su recall · hm-retail-rec</title>
+<link rel="stylesheet" href="assets/site.css">
+<meta name="description" content="Qué le llega al modelo: fuentes de candidatos por reglas y su recall, explicado con una animación fuente a fuente.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fase 4 · Candidatos y su recall · hm-retail-rec">
+<meta property="og:description" content="Qué le llega al modelo: fuentes de candidatos por reglas y su recall, explicado con una animación fuente a fuente.">
+<meta property="og:image" content="https://musero55.github.io/hm-retail-recomender/img/og-portada.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://musero55.github.io/hm-retail-recomender/fase4.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<style>
+  /* Animaciones del recall (prefijo rl- para no chocar con site.css) */
+  .page .rl-pasos { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .page .rl-paso { font-size: 12.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: #F1F5F9; color: #94A3B8; transition: all .3s; }
+  .page .rl-paso.hecho { color: #1E293B; }
+  .page .rl-paso.actual { background: #1D4ED8; color: #fff; }
+  .page .rl-narra { min-height: 50px; font-size: 15px; line-height: 1.5; padding: 11px 16px; border-radius: 0 10px 10px 0; background: #EFF6FF; border-left: 4px solid #1D4ED8; color: #1E3A8A; margin-bottom: 14px; }
+  .page .rl-ctrl { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .page .rl-ctrl button { font: inherit; font-weight: 700; font-size: 13.5px; border: 1px solid #CBD5E1; border-radius: 10px; padding: 8px 16px; cursor: pointer; background: #fff; color: #1E293B; }
+  .page .rl-ctrl button.prim { background: #1D4ED8; border-color: #1D4ED8; color: #fff; }
+  .page .rl-ctrl button:disabled { opacity: .4; cursor: default; }
+  .page .rl-clientes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .page .rl-cli { border: 1px solid #E2E8F0; background: #F8FAFC; border-radius: 12px; padding: 14px; }
+  .page .rl-cli h3 { font-size: 15px; color: #0F172A; }
+  .page .rl-nota { font-size: 12px; color: #64748B; margin-bottom: 6px; }
+  .page .rl-lbl { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #64748B; margin: 10px 0 6px; }
+  .page .rl-red { border: 2px dashed #F59E0B; background: #FFFBEB; border-radius: 12px; padding: 8px; min-height: 64px; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+  .page .rl-vacio { font-size: 12px; color: #D4A24C; font-style: italic; }
+  .page .rl-chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: #fff; border: 1.5px solid #E2E8F0; display: inline-flex; align-items: center; gap: 4px; }
+  .page .rl-chip.nuevo { animation: rlCae .55s cubic-bezier(.3,1.4,.6,1) both; }
+  .page .rl-chip.repe { animation: rlLatido .9s ease 2; border-color: #1D4ED8; }
+  .page .rl-chip.fuera { animation: rlSale .5s ease forwards; }
+  .page .rl-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .page .rl-compra { font-size: 13px; padding: 6px 10px; border-radius: 8px; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; background: #F1F5F9; color: #475569; transition: background .4s, color .4s; }
+  .page .rl-compra.si { background: #DCFCE7; color: #14532D; }
+  .page .rl-compra.si.recien { animation: rlDestello .9s ease; }
+  .page .rl-compra.imposible { background: #FEE2E2; color: #7F1D1D; }
+  .page .rl-marcador { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-top: 14px; }
+  .page .rl-panel { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px; }
+  .page .rl-big { font-size: 36px; font-weight: 800; color: #1D4ED8; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .page .rl-tam { font-size: 30px; font-weight: 800; color: #D97706; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .page .rl-frac { font-size: 13px; color: #64748B; margin-top: 4px; }
+  .page .rl-barra { height: 18px; border-radius: 999px; background: #E2E8F0; margin-top: 12px; position: relative; display: flex; overflow: hidden; }
+  .page .rl-seg { height: 100%; width: 0; transition: width .8s ease; }
+  .page .rl-techo { position: absolute; top: 0; bottom: 0; width: 3px; background: #DC2626; }
+  .page .rl-ley { font-size: 12px; color: #64748B; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+  .page .rl-chart { position: relative; height: 230px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1.5px solid #CBD5E1; padding: 0 4px; margin-top: 4px; }
+  .page .rl-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 8px 8px 0 0; position: relative; }
+  .page .rl-col.foto { background: #FFFBEB; }
+  .page .rl-pila { display: flex; flex-direction: column-reverse; }
+  .page .rl-s { height: 0; transition: height .6s ease; }
+  .page .rl-s.pot { background: repeating-linear-gradient(45deg, #F472B6 0 4px, #FCE7F3 4px 8px); border-radius: 4px 4px 0 0; }
+  .page .rl-et { position: absolute; bottom: -20px; left: 0; right: 0; text-align: center; font-size: 11px; color: #64748B; }
+  .page .rl-marca { position: absolute; top: 4px; left: 0; right: 0; text-align: center; font-size: 10.5px; font-weight: 700; color: #B45309; }
+  .page .rl-rango { position: absolute; top: 4px; left: 4px; width: calc((100% - 98px) / 16 * 4 + 18px); text-align: center; font-size: 11px; font-weight: 700; color: #B45309; z-index: 3; }
+  .page .rl-alarma { position: absolute; left: 0; right: 0; border-top: 2px dashed #DC2626; z-index: 2; pointer-events: none; }
+  .page .rl-alarma span { position: absolute; left: 4px; top: -19px; font-size: 11px; color: #DC2626; font-weight: 700; background: #fff; padding: 0 4px; }
+  .page #prodLey { margin-top: 28px; }
+  @keyframes rlCae { from { transform: translateY(-26px) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes rlLatido { 50% { transform: scale(1.12); box-shadow: 0 0 0 4px rgba(29,78,216,.15); } }
+  @keyframes rlSale { to { transform: scale(.6); opacity: 0; } }
+  @keyframes rlDestello { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,.5); } 100% { box-shadow: 0 0 0 10px rgba(22,163,74,0); } }
+  @media (prefers-reduced-motion: reduce) { .page .rl-chip, .page .rl-compra, .page .rl-seg, .page .rl-s { animation: none !important; transition: none !important; } }
+  @media (max-width: 760px) { .page .rl-clientes, .page .rl-marcador { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="page">
+<div class="infographic">
+<nav class="site-nav"><a class="brand" href="index.html">hm-retail-rec</a><a href="index.html">Inicio</a><a href="datos.html">Datos</a><a href="fase1.html">1 · Problema</a><a href="fase2.html">2 · EDA</a><a href="fase3.html">3 · Evaluación</a><a href="fase4.html" class="on">4 · Candidatos</a><a class="gh" href="https://github.com/musero55/hm-retail-recomender">Código en GitHub ↗</a></nav>
+<header>
+  <div>
+    <div class="kicker">Fase 4 · En curso</div>
+    <h1>Qué le llega al modelo: candidatos y su recall</h1>
+    <p>El recomendador trabaja en dos etapas: unas fuentes por reglas proponen candidatos para cada cliente y un modelo (el ranker) los ordena para quedarse con 12. Esta fase construye la primera etapa y mide lo único que el ranker no puede arreglar: qué compras se quedan fuera.</p>
+  </div>
+  <div class="meta-pills">
+    <span class="pill wip">En curso</span>
+    <span class="pill">Notebook <strong>04</strong></span>
+  </div>
+</header>
+<div class="tldr"><div class="tl">TL;DR · En resumen</div><ul>
+  <li><b>La red:</b> cada fuente (popularidad, recompra, co-compra…) echa artículos en la lista de candidatos de cada cliente, del orden de un centenar, sin ordenar.</li>
+  <li><b>El recall:</b> qué parte de las compras reales de la semana cayó dentro de esa red. Lo que no entra, el ranker no lo acierta nunca, por bueno que sea.</li>
+  <li><b>Las fuentes se suman:</b> una entra solo si añade compras que las demás no traían, y de forma estable en los 4 cortes de entrenamiento. También se elige cuántos candidatos da cada una.</li>
+  <li><b>Techo:</b> el 5 % de lo comprado son artículos sin ventas previas; como mucho, la red puede recoger el 95 %.</li>
+</ul></div>
+
+<section class="panel">
+  <div class="panel-header"><div class="badge">1</div><h2 class="panel-title">El recall, fuente a fuente</h2></div>
+  <p class="body">Un corte, tres clientes de juguete (cifras inventadas) y cuatro fuentes que se van <b>sumando</b>. Aquí no se ordena nada: solo se mira si cada compra está <b>dentro</b> de la red. Pulsa ▶.</p>
+  <div class="rl-pasos" id="pasos"></div>
+  <div class="rl-narra" id="narra"></div>
+  <div class="rl-ctrl">
+    <button class="prim" id="play">▶ Reproducir</button>
+    <button id="sig">Paso siguiente →</button>
+    <button id="reset">↺ Empezar</button>
+  </div>
+  <div class="rl-clientes" id="clientes"></div>
+  <div class="rl-marcador">
+    <div class="rl-panel">
+      <div class="rl-lbl" style="margin-top:0">Recall = compras dentro de la red / todas las compras</div>
+      <div class="rl-big" id="recall">0 %</div>
+      <div class="rl-frac" id="frac"></div>
+      <div class="rl-barra" id="barra"><i class="rl-techo" id="techo"></i></div>
+      <div class="rl-ley" id="leyenda"></div>
+    </div>
+    <div class="rl-panel">
+      <div class="rl-lbl" style="margin-top:0">Tamaño de la red</div>
+      <div class="rl-tam" id="tam">0</div>
+      <div class="rl-frac">candidatos por cliente, de media</div>
+      <div class="rl-frac" style="margin-top:10px">Más candidatos = más trabajo para el ranker. Una fuente que agranda la red sin meter compras nuevas, sobra.</div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><div class="badge green">2</div><h2 class="panel-title">Lo que decide esta fase (y lo que no)</h2></div>
+  <div class="grid2">
+    <div class="card"><h3>Decide</h3><p>Qué fuentes entran (las que suman compras nuevas en los 4 cortes de entrenamiento, no en uno solo) y cuántos candidatos da cada una (cuánto sube el recall por cada candidato más). Es el mismo protocolo con el que se eligieron los baselines.</p></div>
+    <div class="card"><h3>No decide</h3><p>Cuánto <i>pesa</i> cada fuente en las 12 recomendaciones. Eso lo aprende el ranker en la Fase 5: la popularidad puede meter muchos candidatos y aun así quedar abajo para un cliente habitual.</p></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><div class="badge amber">3</div><h2 class="panel-title">Después, en producción: el recall semana a semana</h2></div>
+  <p class="body">Esta fase es una <b>foto fija</b> de 4 semanas. En producción, cada miércoles las mismas reglas llenan la red con los datos hasta ese día; una semana después ya se sabe qué se compró y se mide el recall. Si cae por debajo de una alarma, se revisan las fuentes con cortes recientes y se reentrena el ranker.</p>
+  <div class="rl-ctrl"><button class="prim" id="prodPlay">▶ Ver 16 semanas</button></div>
+  <div class="rl-narra" id="prodNarra">Pulsa ▶ para ver pasar las semanas.</div>
+  <div class="rl-chart" id="chart"><div class="rl-alarma" id="alarma"><span>alarma: recall 28 %</span></div></div>
+  <div class="rl-ley" id="prodLey"></div>
+  <p class="rl-frac" style="font-size:12px;margin-top:6px">Cifras inventadas. La parte rayada es lo que <b>añadiría</b> una fuente de novedades si estuviera en la red.</p>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><div class="badge slate">4</div><h2 class="panel-title">Lo que falta en esta fase</h2><span class="pill wip" style="margin-left:auto">Pendiente</span></div>
+  <div class="grid2">
+    <div class="card"><h3>Medir</h3><p>La función de recall (total, por fuente y marginal) y el tamaño de la red, en los 4 cortes de entrenamiento y una vez en validación.</p></div>
+    <div class="card"><h3>Construir las fuentes</h3><p>Recompra y popularidad (las de los baselines, sin el límite de 12), co-compra (qué cuenta como "comprado junto": mismo día o misma semana; cestas de más de 50 artículos fuera) y, a prueba, novedades y afinidad.</p></div>
+  </div>
+</section>
+
+<footer style="margin-top:24px;padding-top:14px;border-top:1px solid #E2E8F0;font-size:12.5px;color:#64748B">hm-retail-rec · Fase 4 · Código en <a href="https://github.com/musero55/hm-retail-recomender/blob/main/notebooks/04_candidatos.ipynb">notebooks/04_candidatos.ipynb</a></footer>
+<div class="author"><div>Proyecto de <b>Víctor Pastor</b> · Data Science</div><div class="links"><a href="https://www.linkedin.com/in/vpr94">LinkedIn ↗</a><a href="https://github.com/musero55">GitHub ↗</a></div></div>
+</div>
+
+<script>
+const FUENTES = {
+  popularidad: { nombre: "Popularidad", color: "#FB923C" },
+  recompra:    { nombre: "Recompra",    color: "#60A5FA" },
+  cocompra:    { nombre: "Co-compra",   color: "#A78BFA" },
+  novedades:   { nombre: "Novedades",   color: "#F472B6" },
+};
+const PARA_TODOS = { popularidad: ["Camiseta blanca", "Sudadera gris", "Vaqueros azules"], novedades: ["Camisa de lino"] };
+const CLIENTES = [
+  { nombre: "Ana", nota: "Clienta habitual", compro: ["Vaqueros azules", "Camiseta blanca", "Cinturón"],
+    recompra: ["Vaqueros azules", "Top negro"], cocompra: ["Cinturón", "Chaqueta"] },
+  { nombre: "Luis", nota: "Sin historial", compro: ["Sudadera gris", "Zapatillas (artículo sin ventas)"],
+    recompra: [], cocompra: [] },
+  { nombre: "Marta", nota: "Compró un vestido azul hace un mes", compro: ["Vestido rojo", "Bolso"],
+    recompra: ["Vestido rojo", "Falda"], cocompra: ["Bolso", "Sandalias"] },
+];
+const IMPOSIBLE = "Zapatillas (artículo sin ventas)";
+const TOTAL = CLIENTES.reduce((s, c) => s + c.compro.length, 0);
+const PASOS = [
+  { titulo: "La semana", fuentes: [], texto: "Esto es lo que compró cada cliente la semana siguiente al corte: <b>7 compras</b>. Todavía no hay red: el recall es 0." },
+  { titulo: "+ Popularidad", fuentes: ["popularidad"], texto: "La popularidad echa los mismos 3 artículos en la red de todos. Caen dentro 3 compras, entre ellas la sudadera de Luis: <b>es la única fuente que llega a quien no tiene historial</b>." },
+  { titulo: "+ Recompra", fuentes: ["popularidad", "recompra"], texto: "La recompra añade lo que cada uno ya compró. Los vaqueros de Ana <b>ya estaban</b> (los trajo la popularidad): no cuentan dos veces. Suma solo <b>+1</b>, el vestido de Marta: es el recall marginal." },
+  { titulo: "+ Co-compra", fuentes: ["popularidad", "recompra", "cocompra"], texto: "La co-compra añade lo que suele comprarse junto a lo suyo: el cinturón de Ana y el bolso de Marta. <b>+2</b>." },
+  { titulo: "+ Novedades (a prueba)", fuentes: ["popularidad", "recompra", "cocompra", "novedades"], texto: "Novedades mete una camisa de lino en todas las redes… y nadie la compró. <b>+0</b>, pero la red crece. Si pasa lo mismo en los 4 cortes, <b>no entra</b>." },
+  { titulo: "Red final", fuentes: ["popularidad", "recompra", "cocompra"], texto: "Red final: popularidad + recompra + co-compra, <b>juntas</b>. Recall 86 %: es el techo, porque las zapatillas de Luis no las puede proponer nadie. Esta red pasa al ranker, que decide el orden." },
+];
+let paso = 0, anterior = null, timer = null;
+const $ = id => document.getElementById(id);
+const dot = f => `<span class="rl-dot" style="background:${FUENTES[f].color}"></span>`;
+function red(cli, fuentes) {
+  const m = new Map();
+  for (const f of fuentes) for (const a of (PARA_TODOS[f] || cli[f])) { if (!m.has(a)) m.set(a, []); m.get(a).push(f); }
+  return m;
+}
+function dentro(fuentes) { return CLIENTES.reduce((s, c) => { const r = red(c, fuentes); return s + c.compro.filter(a => r.has(a)).length; }, 0); }
+function aporte(lista, f) { const ac = lista.slice(0, lista.indexOf(f)); return dentro([...ac, f]) - dentro(ac); }
+
+function pintar() {
+  const P = PASOS[paso], prev = anterior ? anterior.fuentes : [];
+  $("pasos").innerHTML = PASOS.map((p, i) => `<span class="rl-paso ${i < paso ? "hecho" : ""} ${i === paso ? "actual" : ""}">${i}. ${p.titulo}</span>`).join("");
+  $("narra").innerHTML = P.texto;
+  let chipsTotal = 0;
+  $("clientes").innerHTML = CLIENTES.map(c => {
+    const r = red(c, P.fuentes), rPrev = red(c, prev);
+    const quitados = [...rPrev.keys()].filter(a => !r.has(a));
+    chipsTotal += r.size;
+    let i = 0;
+    const chips = [...r].map(([a, fs]) => {
+      const nuevo = !rPrev.has(a), repe = rPrev.has(a) && fs.length > rPrev.get(a).length;
+      return `<span class="rl-chip ${nuevo ? "nuevo" : ""} ${repe ? "repe" : ""}" style="animation-delay:${nuevo ? (i++) * 0.12 : 0}s">${fs.map(dot).join("")}${a}</span>`;
+    }).join("") + quitados.map(a => `<span class="rl-chip fuera">${a}</span>`).join("");
+    const compras = c.compro.map(a => {
+      if (r.has(a)) return `<div class="rl-compra si ${!rPrev.has(a) ? "recien" : ""}"><span>${a}</span><span>✓ dentro</span></div>`;
+      if (a === IMPOSIBLE && paso > 0) return `<div class="rl-compra imposible"><span>${a}</span><span>✗ nadie la propone</span></div>`;
+      return `<div class="rl-compra"><span>${a}</span><span>${paso ? "✗ fuera" : ""}</span></div>`;
+    }).join("");
+    return `<div class="rl-cli"><h3>${c.nombre}</h3><div class="rl-nota">${c.nota}</div>
+      <div class="rl-lbl">Su red de candidatos (sin orden)</div><div class="rl-red">${chips || '<span class="rl-vacio">vacía</span>'}</div>
+      <div class="rl-lbl">Lo que compró</div>${compras}</div>`;
+  }).join("");
+  const barra = $("barra");
+  barra.querySelectorAll(".rl-seg").forEach(s => s.remove());
+  for (const f of Object.keys(FUENTES)) {
+    const ahora = P.fuentes.includes(f) ? aporte(P.fuentes, f) : 0, antes = prev.includes(f) ? aporte(prev, f) : 0;
+    const seg = document.createElement("div");
+    seg.className = "rl-seg"; seg.style.background = FUENTES[f].color; seg.style.width = (100 * antes / TOTAL) + "%";
+    barra.insertBefore(seg, $("techo"));
+    requestAnimationFrame(() => requestAnimationFrame(() => { seg.style.width = (100 * ahora / TOTAL) + "%"; }));
+  }
+  $("techo").style.left = `calc(${100 * (TOTAL - 1) / TOTAL}% - 1px)`;
+  const n = dentro(P.fuentes);
+  $("recall").textContent = Math.round(100 * n / TOTAL) + " %";
+  $("frac").innerHTML = `<b>${n}</b> de <b>${TOTAL}</b> compras dentro de la red`;
+  $("leyenda").innerHTML = P.fuentes.map(f => `<span>${dot(f)} ${FUENTES[f].nombre}: +${aporte(P.fuentes, f)}</span>`).join("") + `<span style="color:#DC2626">┃ techo</span>`;
+  $("tam").textContent = (chipsTotal / CLIENTES.length).toFixed(1).replace(".", ",");
+  $("sig").disabled = paso === PASOS.length - 1;
+}
+function ir(n) { anterior = PASOS[paso]; paso = n; pintar(); }
+function parar() { clearInterval(timer); timer = null; $("play").textContent = "▶ Reproducir"; }
+$("sig").onclick = () => { parar(); if (paso < PASOS.length - 1) ir(paso + 1); };
+$("reset").onclick = () => { parar(); anterior = null; paso = 0; pintar(); };
+$("play").onclick = () => {
+  if (timer) return parar();
+  if (paso === PASOS.length - 1) { anterior = null; paso = 0; pintar(); }
+  $("play").textContent = "❚❚ Pausa";
+  timer = setInterval(() => { if (paso < PASOS.length - 1) ir(paso + 1); else parar(); }, 3600);
+};
+if (/^#\d+$/.test(location.hash)) { anterior = PASOS[Math.max(0, +location.hash.slice(1) - 1)]; paso = +location.hash.slice(1); }
+pintar();
+
+// Producción: recall semana a semana (cifras inventadas)
+const SEM = {
+  popularidad: [10,11,10,10, 10,11,10,12, 11,10,13,14, 13,13,14,14],
+  recompra:    [14,13,14,14, 14,13,14,13, 13,12,10, 9,  8, 7, 7, 7],
+  cocompra:    [ 8, 8, 9, 8,  8, 8, 9, 8,  8, 8, 7, 6,  5, 5, 5, 5],
+  novedades:   [ 1, 1, 1, 1,  1, 1, 1, 2,  2, 3, 5, 6,  7, 7, 6, 6],
+};
+const ESCALA = 40, ALARMA = 28, NSEM = 16, ALTO = 230;
+const chart = $("chart");
+$("alarma").style.bottom = (100 * ALARMA / ESCALA) + "%";
+const rango = document.createElement("div");
+rango.className = "rl-rango"; rango.textContent = "Fase 4: foto fija (4 cortes)";
+chart.appendChild(rango);
+const cols = [];
+for (let i = 0; i < NSEM; i++) {
+  const w = document.createElement("div");
+  w.className = "rl-col" + (i < 4 ? " foto" : "");
+  w.innerHTML = (i === 10 ? '<span class="rl-marca">cambio de temporada</span>' : "")
+    + '<div class="rl-pila">' + ["popularidad", "recompra", "cocompra"].map(f => `<div class="rl-s" data-f="${f}" style="background:${FUENTES[f].color}"></div>`).join("")
+    + '<div class="rl-s pot" data-f="novedades"></div></div>' + `<span class="rl-et">S${i + 1}</span>`;
+  chart.insertBefore(w, $("alarma"));
+  cols.push(w);
+}
+$("prodLey").innerHTML = ["popularidad", "recompra", "cocompra"].map(f => `<span>${dot(f)} ${FUENTES[f].nombre}</span>`).join("")
+  + '<span><span class="rl-dot" style="background:repeating-linear-gradient(45deg,#F472B6 0 2px,#FCE7F3 2px 4px)"></span> Novedades (si entrara)</span>'
+  + '<span style="color:#DC2626">┅ alarma</span>';
+function narraSemana(i) {
+  const r = SEM.popularidad[i] + SEM.recompra[i] + SEM.cocompra[i];
+  const base = `<b>Semana ${i + 1}</b> · recall de la red: <b>${r} %</b>. `;
+  if (i < 4) return base + "Son los 4 cortes de esta fase: con esta foto se eligen las fuentes. Novedades solo añadiría +" + SEM.novedades[i] + ": fuera.";
+  if (i < 9) return base + "Producción: cada miércoles la misma red, y el recall se mide una semana después. Estable.";
+  if (r >= ALARMA) return base + "Cambio de temporada: se recompra menos lo de antes y llegan colecciones nuevas. Lo que traería novedades (rayado) crece.";
+  return base + "⚠ <b>Por debajo de la alarma.</b> Se revisan las fuentes con cortes recientes: ahora novedades añadiría +" + SEM.novedades[i] + " y probablemente entra. Cambian las reglas de la red y se reentrena el ranker.";
+}
+function mostrar(i) { cols[i].querySelectorAll(".rl-s").forEach(s => { s.style.height = (ALTO * SEM[s.dataset.f][i] / ESCALA) + "px"; }); $("prodNarra").innerHTML = narraSemana(i); }
+let prodTimer = null;
+$("prodPlay").onclick = () => {
+  clearInterval(prodTimer);
+  cols.forEach(c => c.querySelectorAll(".rl-s").forEach(s => s.style.height = "0"));
+  let i = 0;
+  prodTimer = setInterval(() => { mostrar(i++); if (i === NSEM) clearInterval(prodTimer); }, 900);
+};
+if (location.hash === "#prod") for (let i = 0; i < NSEM; i++) mostrar(i);
+</script>
+</body>
+</html>

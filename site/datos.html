@@ -39,7 +39,7 @@
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #1F4E78;
+    color: #1D4ED8;
     margin-bottom: 6px;
   }
   header h1 {
@@ -65,7 +65,7 @@
     padding: 6px 12px;
     border-radius: 999px;
   }
-  .pill strong { color: #1F4E78; }
+  .pill strong { color: #1D4ED8; }
 
   .panel {
     background: #FFFFFF;
@@ -79,22 +79,22 @@
   .badge {
     width: 30px; height: 30px;
     border-radius: 8px;
-    background: #1F4E78;
+    background: #1D4ED8;
     color: #FFFFFF;
     font-weight: 800;
     font-size: 15px;
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
   }
-  .badge.green { background: #3F5568; }
-  .badge.amber { background: #8A5A2B; }
+  .badge.green { background: #047857; }
+  .badge.amber { background: #B45309; }
   .badge.slate { background: #475569; }
-  .badge.red { background: #8E3B32; }
+  .badge.red { background: #B91C1C; }
   .panel-title { font-size: 18px; font-weight: 700; color: #0F172A; }
   .question {
     font-size: 14px;
     font-style: italic;
-    color: #173B5C;
+    color: #1E40AF;
     margin: -6px 0 12px 42px;
   }
   .panel-desc { font-size: 14px; color: #475569; margin-bottom: 14px; }
@@ -109,17 +109,17 @@
 
   .callout {
     display: block;
-    background: #F0F3F7;
-    border-left: 4px solid #1F4E78;
-    color: #173B5C;
+    background: #EFF6FF;
+    border-left: 4px solid #1D4ED8;
+    color: #1E40AF;
     padding: 10px 14px;
     border-radius: 0 8px 8px 0;
     font-size: 13.5px;
     margin-top: 12px;
   }
-  .callout.green { background: #F2F4F6; border-left-color: #3F5568; color: #2B3A48; }
-  .callout.amber { background: #FAF6F0; border-left-color: #A8743F; color: #5E3D1E; }
-  .callout.red { background: #FAF4F3; border-left-color: #8E3B32; color: #5F2A24; }
+  .callout.green { background: #ECFDF5; border-left-color: #047857; color: #064E3B; }
+  .callout.amber { background: #FFFBEB; border-left-color: #D97706; color: #78350F; }
+  .callout.red { background: #FEF2F2; border-left-color: #B91C1C; color: #7F1D1D; }
 
   /* Tarjetas de cifras */
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 6px 0 4px; }
@@ -146,8 +146,8 @@
   .concept code, td code, li code, p code {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 12px;
-    background: #F0F3F7;
-    color: #173B5C;
+    background: #EFF6FF;
+    color: #1E40AF;
     padding: 1px 5px;
     border-radius: 4px;
   }
@@ -177,9 +177,9 @@
   tbody tr:last-child td { border-bottom: none; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   th.num { text-align: right; }
-  .up { color: #3F5568; font-weight: 700; }
-  .down { color: #8E3B32; font-weight: 700; }
-  tr.key td { background: #FAF6F0; }
+  .up { color: #047857; font-weight: 700; }
+  .down { color: #B91C1C; font-weight: 700; }
+  tr.key td { background: #FFFBEB; }
 
   /* Composición */
   .compo { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; margin-top: 8px; }
@@ -187,12 +187,12 @@
   .compo-box h4 { font-size: 14px; margin-bottom: 8px; color: #0F172A; }
   .compo-row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; border-bottom: 1px dashed #E2E8F0; }
   .compo-row:last-child { border-bottom: none; font-weight: 800; }
-  .compo-arrow { align-self: center; font-size: 24px; font-weight: 800; color: #1F4E78; }
+  .compo-arrow { align-self: center; font-size: 24px; font-weight: 800; color: #1D4ED8; }
 
   /* Ventanas candidatas */
   .windows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
-  .window { border: 1.5px solid #B5C8DC; border-radius: 10px; padding: 12px 14px; background: #F0F3F7; }
-  .window .n { font-size: 12px; font-weight: 800; color: #1F4E78; text-transform: uppercase; letter-spacing: 0.06em; }
+  .window { border: 1.5px solid #93C5FD; border-radius: 10px; padding: 12px 14px; background: #EFF6FF; }
+  .window .n { font-size: 12px; font-weight: 800; color: #1D4ED8; text-transform: uppercase; letter-spacing: 0.06em; }
   .window h4 { font-size: 14px; color: #0F172A; margin: 2px 0 4px; }
   .window p { font-size: 12.5px; color: #334155; }
 
@@ -218,18 +218,18 @@
     .compo { grid-template-columns: 1fr; }
     .compo-arrow { transform: rotate(90deg); justify-self: center; }
   }
-  .back { display: inline-block; font-size: 13px; font-weight: 700; color: #1F4E78; text-decoration: none; margin-bottom: 14px; }
+  .back { display: inline-block; font-size: 13px; font-weight: 700; color: #1D4ED8; text-decoration: none; margin-bottom: 14px; }
   .back:hover { text-decoration: underline; }
   .status { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
-  .status.done { background: #F2F4F6; color: #3F5568; border: 1px solid #B8C4CF; }
-  .status.todo { background: #FAF6F0; color: #6E4723; border: 1px solid #DCC3A4; }
+  .status.done { background: #ECFDF5; color: #047857; border: 1px solid #6EE7B7; }
+  .status.todo { background: #FFFBEB; color: #92400E; border: 1px solid #FCD34D; }
   .tables { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 14px; margin-top: 8px; align-items: start; }
   .tbl { border: 1.5px solid #CBD5E1; border-radius: 10px; overflow: hidden; background: #FFFFFF; scroll-margin-top: 20px; }
-  .tbl:target { border-color: #1F4E78; box-shadow: 0 0 0 3px #D5DFEA; }
+  .tbl:target { border-color: #1D4ED8; box-shadow: 0 0 0 3px #BFDBFE; }
   .tbl h4 { font-size: 14px; color: #FFFFFF; background: #334155; padding: 8px 12px; display: flex; justify-content: space-between; }
   .tbl h4 span { font-weight: 600; font-size: 12px; color: #CBD5E1; }
-  .tbl.fact h4 { background: #1F4E78; }
-  .tbl.fact h4 span { color: #E3EAF2; }
+  .tbl.fact h4 { background: #1D4ED8; }
+  .tbl.fact h4 span { color: #DBEAFE; }
   .tbl ul { list-style: none; font-size: 12.5px; }
   .tbl li { padding: 5px 12px; border-bottom: 1px solid #F1F5F9; display: flex; justify-content: space-between; gap: 8px; }
   .tbl li:last-child { border-bottom: none; }
@@ -254,7 +254,7 @@
 </head>
 <body>
 <div class="infographic">
-<nav class="site-nav"><a class="brand" href="index.html">hm-retail-rec</a><a href="index.html">Inicio</a><a href="datos.html" class="on">Datos</a><a href="fase1.html">1 · Problema</a><a href="fase2.html">2 · EDA</a><a href="fase3.html">3 · Evaluación</a><a class="gh" href="https://github.com/musero55/hm-retail-recomender">Código en GitHub ↗</a></nav>
+<nav class="site-nav"><a class="brand" href="index.html">hm-retail-rec</a><a href="index.html">Inicio</a><a href="datos.html" class="on">Datos</a><a href="fase1.html">1 · Problema</a><a href="fase2.html">2 · EDA</a><a href="fase3.html">3 · Evaluación</a><a href="fase4.html">4 · Candidatos</a><a class="gh" href="https://github.com/musero55/hm-retail-recomender">Código en GitHub ↗</a></nav>
   <a class="back" href="index.html">← Arquitectura del recomendador</a>
   <header>
     <div>
@@ -301,10 +301,10 @@
   <ellipse cx="638" cy="56" rx="38" ry="11"/>
 </g><circle cx="638" cy="98" r="20" fill="#FFFFFF"/><image href="img/postgresql.svg" x="622" y="82" width="32" height="32"/>
       <text x="638" y="150" text-anchor="middle" font-size="13" font-weight="800" fill="#1E293B">PostgreSQL · Amazon RDS</text><text x="638" y="167" text-anchor="middle" font-size="11.3" fill="#64748B">3 tablas + índices</text><text x="638" y="182" text-anchor="middle" font-size="11.3" fill="#64748B">vista sin la semana de test</text>
-      <path d="M686,88 L860,88" stroke="#1F4E78" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#ar)"/>
-      <g transform="translate(772,62)"><rect x="-11" y="0" width="22" height="17" rx="3" fill="#1F4E78"/>
-<path d="M-6,0 v-5 a6,6 0 0 1 12,0 v5" fill="none" stroke="#1F4E78" stroke-width="2.5"/></g>
-      <text x="772" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#1F4E78">conexión cifrada</text>
+      <path d="M686,88 L860,88" stroke="#1D4ED8" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+      <g transform="translate(772,62)"><rect x="-11" y="0" width="22" height="17" rx="3" fill="#1D4ED8"/>
+<path d="M-6,0 v-5 a6,6 0 0 1 12,0 v5" fill="none" stroke="#1D4ED8" stroke-width="2.5"/></g>
+      <text x="772" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#1D4ED8">conexión cifrada</text>
       <text x="772" y="127" text-anchor="middle" font-size="10.5" fill="#64748B">solo lectura · hm_analyst</text>
       <rect x="880" y="56" width="84" height="54" rx="5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
 <path d="M868,116 h108 l-8,8 h-92 z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
@@ -358,14 +358,14 @@
       <rect x="790" y="40" width="95" height="50" fill="#CBD5E1" stroke="#94A3B8"/>
       <text x="837" y="62" text-anchor="middle" font-size="12" font-weight="800" fill="#1E293B">Validación</text>
       <text x="837" y="79" text-anchor="middle" font-size="10.5" fill="#334155">09-09 → 09-15</text>
-      <rect x="885" y="40" width="105" height="50" fill="#FFFFFF" stroke="#8E3B32" stroke-width="1.5" stroke-dasharray="5 3"/>
-      <text x="937" y="62" text-anchor="middle" font-size="12" font-weight="800" fill="#8E3B32">Test</text>
-      <text x="937" y="79" text-anchor="middle" font-size="10.5" fill="#8E3B32">09-16 → 09-22</text>
-      <path d="M10,108 L885,108" stroke="#1F4E78" stroke-width="2.5"/>
-      <text x="447" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#1F4E78">transactions_dev · lo que ve hm_analyst (análisis y desarrollo)</text>
-      <g transform="translate(937,112)"><rect x="-8" y="0" width="16" height="12" rx="2" fill="#8E3B32"/><path d="M-4,0 v-4 a4,4 0 0 1 8,0 v4" fill="none" stroke="#8E3B32" stroke-width="2"/></g>
-      <text x="937" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#8E3B32">solo la evaluación</text>
-      <text x="937" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="#8E3B32">final, una vez</text>
+      <rect x="885" y="40" width="105" height="50" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="937" y="62" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">Test</text>
+      <text x="937" y="79" text-anchor="middle" font-size="10.5" fill="#B91C1C">09-16 → 09-22</text>
+      <path d="M10,108 L885,108" stroke="#1D4ED8" stroke-width="2.5"/>
+      <text x="447" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">transactions_dev · lo que ve hm_analyst (análisis y desarrollo)</text>
+      <g transform="translate(937,112)"><rect x="-8" y="0" width="16" height="12" rx="2" fill="#B91C1C"/><path d="M-4,0 v-4 a4,4 0 0 1 8,0 v4" fill="none" stroke="#B91C1C" stroke-width="2"/></g>
+      <text x="937" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">solo la evaluación</text>
+      <text x="937" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">final, una vez</text>
     </svg>
     <div class="callout"><strong>Cómo se hace (D-018).</strong> La vista <code>transactions_dev</code> devuelve las compras anteriores al 2020-09-16. El usuario <code>hm_analyst</code>, el de los notebooks, solo puede leer esa vista y las dos dimensiones: no tiene permiso sobre <code>transactions</code> y sus conexiones son de solo lectura.</div>
   </section>

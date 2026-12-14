@@ -39,7 +39,7 @@
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #1F4E78;
+    color: #1D4ED8;
     margin-bottom: 6px;
   }
   header h1 {
@@ -65,7 +65,7 @@
     padding: 6px 12px;
     border-radius: 999px;
   }
-  .pill strong { color: #1F4E78; }
+  .pill strong { color: #1D4ED8; }
 
   .panel {
     background: #FFFFFF;
@@ -79,22 +79,22 @@
   .badge {
     width: 30px; height: 30px;
     border-radius: 8px;
-    background: #1F4E78;
+    background: #1D4ED8;
     color: #FFFFFF;
     font-weight: 800;
     font-size: 15px;
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
   }
-  .badge.green { background: #3F5568; }
-  .badge.amber { background: #8A5A2B; }
+  .badge.green { background: #047857; }
+  .badge.amber { background: #B45309; }
   .badge.slate { background: #475569; }
-  .badge.red { background: #8E3B32; }
+  .badge.red { background: #B91C1C; }
   .panel-title { font-size: 18px; font-weight: 700; color: #0F172A; }
   .question {
     font-size: 14px;
     font-style: italic;
-    color: #173B5C;
+    color: #1E40AF;
     margin: -6px 0 12px 42px;
   }
   .panel-desc { font-size: 14px; color: #475569; margin-bottom: 14px; }
@@ -109,17 +109,17 @@
 
   .callout {
     display: block;
-    background: #F0F3F7;
-    border-left: 4px solid #1F4E78;
-    color: #173B5C;
+    background: #EFF6FF;
+    border-left: 4px solid #1D4ED8;
+    color: #1E40AF;
     padding: 10px 14px;
     border-radius: 0 8px 8px 0;
     font-size: 13.5px;
     margin-top: 12px;
   }
-  .callout.green { background: #F2F4F6; border-left-color: #3F5568; color: #2B3A48; }
-  .callout.amber { background: #FAF6F0; border-left-color: #A8743F; color: #5E3D1E; }
-  .callout.red { background: #FAF4F3; border-left-color: #8E3B32; color: #5F2A24; }
+  .callout.green { background: #ECFDF5; border-left-color: #047857; color: #064E3B; }
+  .callout.amber { background: #FFFBEB; border-left-color: #D97706; color: #78350F; }
+  .callout.red { background: #FEF2F2; border-left-color: #B91C1C; color: #7F1D1D; }
 
   /* Tarjetas de cifras */
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 6px 0 4px; }
@@ -146,8 +146,8 @@
   .concept code, td code, li code, p code {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 12px;
-    background: #F0F3F7;
-    color: #173B5C;
+    background: #EFF6FF;
+    color: #1E40AF;
     padding: 1px 5px;
     border-radius: 4px;
   }
@@ -177,9 +177,9 @@
   tbody tr:last-child td { border-bottom: none; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   th.num { text-align: right; }
-  .up { color: #3F5568; font-weight: 700; }
-  .down { color: #8E3B32; font-weight: 700; }
-  tr.key td { background: #FAF6F0; }
+  .up { color: #047857; font-weight: 700; }
+  .down { color: #B91C1C; font-weight: 700; }
+  tr.key td { background: #FFFBEB; }
 
   /* Composición */
   .compo { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; margin-top: 8px; }
@@ -187,12 +187,12 @@
   .compo-box h4 { font-size: 14px; margin-bottom: 8px; color: #0F172A; }
   .compo-row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; border-bottom: 1px dashed #E2E8F0; }
   .compo-row:last-child { border-bottom: none; font-weight: 800; }
-  .compo-arrow { align-self: center; font-size: 24px; font-weight: 800; color: #1F4E78; }
+  .compo-arrow { align-self: center; font-size: 24px; font-weight: 800; color: #1D4ED8; }
 
   /* Ventanas candidatas */
   .windows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
-  .window { border: 1.5px solid #B5C8DC; border-radius: 10px; padding: 12px 14px; background: #F0F3F7; }
-  .window .n { font-size: 12px; font-weight: 800; color: #1F4E78; text-transform: uppercase; letter-spacing: 0.06em; }
+  .window { border: 1.5px solid #93C5FD; border-radius: 10px; padding: 12px 14px; background: #EFF6FF; }
+  .window .n { font-size: 12px; font-weight: 800; color: #1D4ED8; text-transform: uppercase; letter-spacing: 0.06em; }
   .window h4 { font-size: 14px; color: #0F172A; margin: 2px 0 4px; }
   .window p { font-size: 12.5px; color: #334155; }
 
@@ -219,15 +219,15 @@
     .compo-arrow { transform: rotate(90deg); justify-self: center; }
   }
   .tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
-  .tag.np { color: #8A5A2B; background: #FAF6F0; border-color: #DCC3A4; }
-  .tag.own { color: #1F4E78; background: #F0F3F7; border-color: #B5C8DC; }
-  .tag.cont { color: #3F5568; background: #F2F4F6; border-color: #B8C4CF; }
-  .tag.cf { color: #2E5F8A; background: #F0F3F7; border-color: #B5C8DC; }
+  .tag.np { color: #C2410C; background: #FFF7ED; border-color: #FDBA74; }
+  .tag.own { color: #1D4ED8; background: #EFF6FF; border-color: #93C5FD; }
+  .tag.cont { color: #047857; background: #ECFDF5; border-color: #6EE7B7; }
+  .tag.cf { color: #6D28D9; background: #F5F3FF; border-color: #C4B5FD; }
   tbody td:first-child { white-space: nowrap; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: 0; }
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
   .step { border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 12px 14px; background: #F8FAFC; }
-  .step .n { font-size: 12px; font-weight: 800; color: #1F4E78; letter-spacing: 0.06em; text-transform: uppercase; }
+  .step .n { font-size: 12px; font-weight: 800; color: #1D4ED8; letter-spacing: 0.06em; text-transform: uppercase; }
   .step h4 { font-size: 14px; color: #0F172A; margin: 2px 0 4px; }
   .step p { font-size: 12.5px; color: #334155; }
   @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
@@ -238,7 +238,7 @@
   a.fuente .ver { opacity: 0.55; }
   a.fuente:hover .ver, a.fuente:focus .ver { opacity: 1; }
   table a { color: #0F172A; text-decoration: none; border-bottom: 1px dashed #94A3B8; }
-  table a:hover { color: #1F4E78; border-bottom-color: #1F4E78; }
+  table a:hover { color: #1D4ED8; border-bottom-color: #1D4ED8; }
   a.tabla text { text-decoration: underline; text-decoration-style: dotted; }
   a.tabla:hover text { font-weight: 800; }
   .hint { font-size: 12.5px; color: #64748B; margin-top: 6px; }
@@ -258,7 +258,7 @@
 <body>
 
 <div class="infographic">
-<nav class="site-nav"><a class="brand" href="index.html">hm-retail-rec</a><a href="index.html" class="on">Inicio</a><a href="datos.html">Datos</a><a href="fase1.html">1 · Problema</a><a href="fase2.html">2 · EDA</a><a href="fase3.html">3 · Evaluación</a><a class="gh" href="https://github.com/musero55/hm-retail-recomender">Código en GitHub ↗</a></nav>
+<nav class="site-nav"><a class="brand" href="index.html">hm-retail-rec</a><a href="index.html" class="on">Inicio</a><a href="datos.html">Datos</a><a href="fase1.html">1 · Problema</a><a href="fase2.html">2 · EDA</a><a href="fase3.html">3 · Evaluación</a><a href="fase4.html">4 · Candidatos</a><a class="gh" href="https://github.com/musero55/hm-retail-recomender">Código en GitHub ↗</a></nav>
   <section class="hero">
     <div class="hero-kicker">Proyecto de Data Science · datos reales de H&amp;M</div>
     <h1 class="hero-title">Sistema de Recomendación de Moda</h1>
@@ -301,22 +301,22 @@
         <path id="rutaF" d="M88,342 L88,452 L928,452 L928,312"/>
       </defs>
       <g class="lights" filter="url(#glow)">
-        <circle r="5.2" fill="#A8743F"><animateMotion dur="4.8s" begin="-0.0s" repeatCount="indefinite"><mpath href="#ruta1"/></animateMotion></circle>
-        <circle r="5.2" fill="#A8743F"><animateMotion dur="4.8s" begin="-2.4s" repeatCount="indefinite"><mpath href="#ruta1"/></animateMotion></circle>
-        <circle r="5.2" fill="#4F7FAF"><animateMotion dur="4.8s" begin="-0.6s" repeatCount="indefinite"><mpath href="#ruta2"/></animateMotion></circle>
-        <circle r="5.2" fill="#4F7FAF"><animateMotion dur="4.8s" begin="-3.0s" repeatCount="indefinite"><mpath href="#ruta2"/></animateMotion></circle>
-        <circle r="5.2" fill="#6B8296"><animateMotion dur="4.8s" begin="-1.2s" repeatCount="indefinite"><mpath href="#ruta3"/></animateMotion></circle>
-        <circle r="5.2" fill="#6B8296"><animateMotion dur="4.8s" begin="-3.6s" repeatCount="indefinite"><mpath href="#ruta3"/></animateMotion></circle>
-        <circle r="5.2" fill="#4F7FAF"><animateMotion dur="4.8s" begin="-1.8s" repeatCount="indefinite"><mpath href="#ruta4"/></animateMotion></circle>
-        <circle r="5.2" fill="#4F7FAF"><animateMotion dur="4.8s" begin="-4.2s" repeatCount="indefinite"><mpath href="#ruta4"/></animateMotion></circle>
-        <circle r="4.6" fill="#C49A6C"><animateMotion dur="7s" begin="-1s" repeatCount="indefinite"><mpath href="#rutaF"/></animateMotion></circle>
+        <circle r="5.2" fill="#F97316"><animateMotion dur="4.8s" begin="-0.0s" repeatCount="indefinite"><mpath href="#ruta1"/></animateMotion></circle>
+        <circle r="5.2" fill="#F97316"><animateMotion dur="4.8s" begin="-2.4s" repeatCount="indefinite"><mpath href="#ruta1"/></animateMotion></circle>
+        <circle r="5.2" fill="#3B82F6"><animateMotion dur="4.8s" begin="-0.6s" repeatCount="indefinite"><mpath href="#ruta2"/></animateMotion></circle>
+        <circle r="5.2" fill="#3B82F6"><animateMotion dur="4.8s" begin="-3.0s" repeatCount="indefinite"><mpath href="#ruta2"/></animateMotion></circle>
+        <circle r="5.2" fill="#10B981"><animateMotion dur="4.8s" begin="-1.2s" repeatCount="indefinite"><mpath href="#ruta3"/></animateMotion></circle>
+        <circle r="5.2" fill="#10B981"><animateMotion dur="4.8s" begin="-3.6s" repeatCount="indefinite"><mpath href="#ruta3"/></animateMotion></circle>
+        <circle r="5.2" fill="#8B5CF6"><animateMotion dur="4.8s" begin="-1.8s" repeatCount="indefinite"><mpath href="#ruta4"/></animateMotion></circle>
+        <circle r="5.2" fill="#8B5CF6"><animateMotion dur="4.8s" begin="-4.2s" repeatCount="indefinite"><mpath href="#ruta4"/></animateMotion></circle>
+        <circle r="4.6" fill="#F59E0B"><animateMotion dur="7s" begin="-1s" repeatCount="indefinite"><mpath href="#rutaF"/></animateMotion></circle>
       </g>
 
       <!-- Etapas -->
-      <rect x="196" y="8" width="412" height="30" rx="8" fill="#F0F3F7"/>
-      <text x="402" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="#1F4E78">ETAPA 1 · Generar candidatos <tspan font-weight="600" fill="#64748B">(que no se escape nada)</tspan></text>
-      <rect x="628" y="8" width="364" height="30" rx="8" fill="#F2F4F6"/>
-      <text x="810" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="#3F5568">ETAPA 2 · Ordenar <tspan font-weight="600" fill="#64748B">(acertar arriba)</tspan></text>
+      <rect x="196" y="8" width="412" height="30" rx="8" fill="#EFF6FF"/>
+      <text x="402" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4ED8">ETAPA 1 · Generar candidatos <tspan font-weight="600" fill="#64748B">(que no se escape nada)</tspan></text>
+      <rect x="628" y="8" width="364" height="30" rx="8" fill="#ECFDF5"/>
+      <text x="810" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">ETAPA 2 · Ordenar <tspan font-weight="600" fill="#64748B">(acertar arriba)</tspan></text>
 
       <!-- Historial: enlaza a la capa de datos; cada tabla, a su ficha -->
       <a href="datos.html" class="fuente">
@@ -328,51 +328,51 @@
         </g>
         <text x="88" y="208" text-anchor="middle" font-size="14" font-weight="800" fill="#1E293B">Historial</text>
         <text x="88" y="225" text-anchor="middle" font-size="11.5" fill="#64748B">hasta la fecha de corte</text>
-        <rect x="22" y="290" width="132" height="38" rx="6" fill="#FFFFFF" stroke="#8E3B32" stroke-dasharray="4 3"/>
-        <text x="88" y="306" text-anchor="middle" font-size="11" font-weight="700" fill="#8E3B32">nada posterior</text>
-        <text x="88" y="321" text-anchor="middle" font-size="11" font-weight="700" fill="#8E3B32">al corte</text>
-        <text x="156" y="146" text-anchor="end" font-size="11" font-weight="700" fill="#1F4E78" class="ver">ver →</text>
+        <rect x="22" y="290" width="132" height="38" rx="6" fill="#FFFFFF" stroke="#B91C1C" stroke-dasharray="4 3"/>
+        <text x="88" y="306" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">nada posterior</text>
+        <text x="88" y="321" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">al corte</text>
+        <text x="156" y="146" text-anchor="end" font-size="11" font-weight="700" fill="#1D4ED8" class="ver">ver →</text>
       </a>
-      <a href="datos.html#transactions" class="tabla"><title>Tabla de compras</title><text x="88" y="248" text-anchor="middle" font-size="11.5" fill="#1F4E78">compras</text></a>
-      <a href="datos.html#articles" class="tabla"><title>Tabla de artículos</title><text x="88" y="264" text-anchor="middle" font-size="11.5" fill="#1F4E78">artículos</text></a>
-      <a href="datos.html#customers" class="tabla"><title>Tabla de clientes</title><text x="88" y="280" text-anchor="middle" font-size="11.5" fill="#1F4E78">clientes</text></a>
+      <a href="datos.html#transactions" class="tabla"><title>Tabla de compras</title><text x="88" y="248" text-anchor="middle" font-size="11.5" fill="#1D4ED8">compras</text></a>
+      <a href="datos.html#articles" class="tabla"><title>Tabla de artículos</title><text x="88" y="264" text-anchor="middle" font-size="11.5" fill="#1D4ED8">artículos</text></a>
+      <a href="datos.html#customers" class="tabla"><title>Tabla de clientes</title><text x="88" y="280" text-anchor="middle" font-size="11.5" fill="#1D4ED8">clientes</text></a>
 
       <!-- Fuentes de candidatos: cada caja enlaza a su página -->
       <a href="fuentes/popularidad.html" class="fuente">
         <title>Popularidad: cómo se construye y cuánto aporta</title>
-        <rect x="210" y="56" width="236" height="72" rx="10" fill="#FAF6F0" stroke="#C49A6C" stroke-width="1.5"/>
-        <g transform="translate(236,92)"><rect x="-12" y="2" width="6" height="10" rx="1" fill="#8A5A2B"/><rect x="-3" y="-5" width="6" height="17" rx="1" fill="#8A5A2B"/><rect x="6" y="-12" width="6" height="24" rx="1" fill="#8A5A2B"/></g>
+        <rect x="210" y="56" width="236" height="72" rx="10" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.5"/>
+        <g transform="translate(236,92)"><rect x="-12" y="2" width="6" height="10" rx="1" fill="#C2410C"/><rect x="-3" y="-5" width="6" height="17" rx="1" fill="#C2410C"/><rect x="6" y="-12" width="6" height="24" rx="1" fill="#C2410C"/></g>
         <text x="266" y="80" font-size="14" font-weight="800" fill="#1E293B">Popularidad</text>
         <text x="266" y="99" font-size="11.5" fill="#64748B">lo más comprado ahora</text>
-        <text x="266" y="116" font-size="11" font-weight="700" fill="#8A5A2B">no personalizado</text>
-        <text x="434" y="80" text-anchor="end" font-size="11" font-weight="700" fill="#8A5A2B" class="ver">ver →</text>
+        <text x="266" y="116" font-size="11" font-weight="700" fill="#C2410C">no personalizado</text>
+        <text x="434" y="80" text-anchor="end" font-size="11" font-weight="700" fill="#C2410C" class="ver">ver →</text>
       </a>
       <a href="fuentes/recompra.html" class="fuente">
         <title>Recompra: cómo se construye y cuánto aporta</title>
-        <rect x="210" y="144" width="236" height="72" rx="10" fill="#F0F3F7" stroke="#8EAED0" stroke-width="1.5"/>
-        <g transform="translate(236,180)"><path d="M-10,-2 A10,10 0 0 1 8,-6" fill="none" stroke="#1F4E78" stroke-width="2.5"/><path d="M8,-12 L9,-5 L2,-4" fill="none" stroke="#1F4E78" stroke-width="2.5" stroke-linejoin="round"/><path d="M10,2 A10,10 0 0 1 -8,6" fill="none" stroke="#1F4E78" stroke-width="2.5"/><path d="M-8,12 L-9,5 L-2,4" fill="none" stroke="#1F4E78" stroke-width="2.5" stroke-linejoin="round"/></g>
+        <rect x="210" y="144" width="236" height="72" rx="10" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.5"/>
+        <g transform="translate(236,180)"><path d="M-10,-2 A10,10 0 0 1 8,-6" fill="none" stroke="#1D4ED8" stroke-width="2.5"/><path d="M8,-12 L9,-5 L2,-4" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-linejoin="round"/><path d="M10,2 A10,10 0 0 1 -8,6" fill="none" stroke="#1D4ED8" stroke-width="2.5"/><path d="M-8,12 L-9,5 L-2,4" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-linejoin="round"/></g>
         <text x="266" y="168" font-size="14" font-weight="800" fill="#1E293B">Recompra</text>
         <text x="266" y="187" font-size="11.5" fill="#64748B">productos que ya compró</text>
-        <text x="266" y="204" font-size="11" font-weight="700" fill="#1F4E78">historial propio</text>
-        <text x="434" y="168" text-anchor="end" font-size="11" font-weight="700" fill="#1F4E78" class="ver">ver →</text>
+        <text x="266" y="204" font-size="11" font-weight="700" fill="#1D4ED8">historial propio</text>
+        <text x="434" y="168" text-anchor="end" font-size="11" font-weight="700" fill="#1D4ED8" class="ver">ver →</text>
       </a>
       <a href="fuentes/afinidad.html" class="fuente">
         <title>Afinidad: cómo se construye y cuánto aporta</title>
-        <rect x="210" y="232" width="236" height="72" rx="10" fill="#F2F4F6" stroke="#8FA3B5" stroke-width="1.5"/>
-        <g transform="translate(236,268)"><path d="M-12,-10 h11 l13,13 l-11,11 l-13,-13 z" fill="none" stroke="#3F5568" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-6" cy="-4" r="2.5" fill="#3F5568"/></g>
+        <rect x="210" y="232" width="236" height="72" rx="10" fill="#ECFDF5" stroke="#34D399" stroke-width="1.5"/>
+        <g transform="translate(236,268)"><path d="M-12,-10 h11 l13,13 l-11,11 l-13,-13 z" fill="none" stroke="#047857" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-6" cy="-4" r="2.5" fill="#047857"/></g>
         <text x="266" y="256" font-size="14" font-weight="800" fill="#1E293B">Afinidad</text>
         <text x="266" y="275" font-size="11.5" fill="#64748B">lo popular en sus tipos</text>
-        <text x="266" y="292" font-size="11" font-weight="700" fill="#3F5568">basado en contenido</text>
-        <text x="434" y="256" text-anchor="end" font-size="11" font-weight="700" fill="#3F5568" class="ver">ver →</text>
+        <text x="266" y="292" font-size="11" font-weight="700" fill="#047857">basado en contenido</text>
+        <text x="434" y="256" text-anchor="end" font-size="11" font-weight="700" fill="#047857" class="ver">ver →</text>
       </a>
       <a href="fuentes/cocompra.html" class="fuente">
         <title>Co-compra: cómo se construye y cuánto aporta</title>
-        <rect x="210" y="320" width="236" height="72" rx="10" fill="#F0F3F7" stroke="#8EAED0" stroke-width="1.5"/>
-        <g transform="translate(236,356)"><path d="M-8,-8 L8,-4 M-8,-8 L-4,9 M8,-4 L-4,9" stroke="#94A3B8" stroke-width="2"/><circle cx="-8" cy="-8" r="4.5" fill="#2E5F8A"/><circle cx="8" cy="-4" r="4.5" fill="#2E5F8A"/><circle cx="-4" cy="9" r="4.5" fill="#2E5F8A"/></g>
+        <rect x="210" y="320" width="236" height="72" rx="10" fill="#F5F3FF" stroke="#A78BFA" stroke-width="1.5"/>
+        <g transform="translate(236,356)"><path d="M-8,-8 L8,-4 M-8,-8 L-4,9 M8,-4 L-4,9" stroke="#94A3B8" stroke-width="2"/><circle cx="-8" cy="-8" r="4.5" fill="#6D28D9"/><circle cx="8" cy="-4" r="4.5" fill="#6D28D9"/><circle cx="-4" cy="9" r="4.5" fill="#6D28D9"/></g>
         <text x="266" y="344" font-size="14" font-weight="800" fill="#1E293B">Co-compra</text>
         <text x="266" y="363" font-size="11.5" fill="#64748B">lo que otros compran junto</text>
-        <text x="266" y="380" font-size="11" font-weight="700" fill="#2E5F8A">filtrado colaborativo</text>
-        <text x="434" y="344" text-anchor="end" font-size="11" font-weight="700" fill="#2E5F8A" class="ver">ver →</text>
+        <text x="266" y="380" font-size="11" font-weight="700" fill="#6D28D9">filtrado colaborativo</text>
+        <text x="434" y="344" text-anchor="end" font-size="11" font-weight="700" fill="#6D28D9" class="ver">ver →</text>
       </a>
 
       <!-- Flechas historial → fuentes -->
@@ -382,8 +382,8 @@
       <path d="M168,235 C190,235 188,356 208,356" fill="none" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#ar)"/>
 
       <!-- Candidatos -->
-      <rect x="490" y="160" width="118" height="150" rx="10" fill="#FFFFFF" stroke="#1F4E78" stroke-width="2"/>
-      <g fill="#1F4E78" opacity="0.85"><rect x="520" y="174" width="14" height="14" rx="3"/><rect x="538" y="174" width="14" height="14" rx="3"/><rect x="556" y="174" width="14" height="14" rx="3"/><rect x="529" y="191" width="14" height="14" rx="3"/><rect x="547" y="191" width="14" height="14" rx="3"/></g>
+      <rect x="490" y="160" width="118" height="150" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2"/>
+      <g fill="#1D4ED8" opacity="0.85"><rect x="520" y="174" width="14" height="14" rx="3"/><rect x="538" y="174" width="14" height="14" rx="3"/><rect x="556" y="174" width="14" height="14" rx="3"/><rect x="529" y="191" width="14" height="14" rx="3"/><rect x="547" y="191" width="14" height="14" rx="3"/></g>
       <text x="549" y="230" text-anchor="middle" font-size="14" font-weight="800" fill="#1E293B">Candidatos</text>
       <text x="549" y="250" text-anchor="middle" font-size="11.5" fill="#64748B">unión de las</text>
       <text x="549" y="265" text-anchor="middle" font-size="11.5" fill="#64748B">cuatro fuentes</text>
@@ -396,8 +396,8 @@
       <path d="M446,356 C470,356 466,235 488,235" fill="none" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#ar)"/>
 
       <!-- Ranker -->
-      <rect x="636" y="120" width="204" height="230" rx="10" fill="#F2F4F6" stroke="#3F5568" stroke-width="2"/>
-      <g transform="translate(738,150)"><g stroke="#3F5568" stroke-width="1.8" fill="#FFFFFF"><path d="M0,-12 L-10,0 M0,-12 L10,0 M-10,0 L-15,12 M-10,0 L-5,12 M10,0 L5,12 M10,0 L15,12" fill="none"/><circle cx="0" cy="-12" r="3.5"/><circle cx="-10" cy="0" r="3.5"/><circle cx="10" cy="0" r="3.5"/><circle cx="-15" cy="12" r="3"/><circle cx="-5" cy="12" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="15" cy="12" r="3"/></g></g>
+      <rect x="636" y="120" width="204" height="230" rx="10" fill="#ECFDF5" stroke="#047857" stroke-width="2"/>
+      <g transform="translate(738,150)"><g stroke="#047857" stroke-width="1.8" fill="#FFFFFF"><path d="M0,-12 L-10,0 M0,-12 L10,0 M-10,0 L-15,12 M-10,0 L-5,12 M10,0 L5,12 M10,0 L15,12" fill="none"/><circle cx="0" cy="-12" r="3.5"/><circle cx="-10" cy="0" r="3.5"/><circle cx="10" cy="0" r="3.5"/><circle cx="-15" cy="12" r="3"/><circle cx="-5" cy="12" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="15" cy="12" r="3"/></g></g>
       <text x="738" y="188" text-anchor="middle" font-size="14" font-weight="800" fill="#1E293B">Ranker · LightGBM</text>
       <text x="650" y="212" font-size="11.5" font-weight="700" fill="#1E293B">Variables de cada par:</text>
       <text x="650" y="232" font-size="11.5" fill="#64748B">· semanas desde que lo compró</text>
@@ -405,22 +405,22 @@
       <text x="650" y="268" font-size="11.5" fill="#64748B">· popularidad reciente</text>
       <text x="650" y="286" font-size="11.5" fill="#64748B">· afinidad por tipo y color</text>
       <text x="650" y="304" font-size="11.5" fill="#64748B">· de qué fuente viene</text>
-      <text x="738" y="332" text-anchor="middle" font-size="11" font-weight="700" fill="#3F5568">aprende de compras pasadas</text>
+      <text x="738" y="332" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">aprende de compras pasadas</text>
       <path d="M608,235 L634,235" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#ar)"/>
 
       <!-- Top-12 -->
-      <rect x="862" y="160" width="132" height="150" rx="10" fill="#1F4E78"/>
+      <rect x="862" y="160" width="132" height="150" rx="10" fill="#1D4ED8"/>
       <g stroke="#FFFFFF" stroke-width="2" fill="none"><rect x="890" y="174" width="30" height="21" rx="3"/><path d="M890,176 l15,10 l15,-10"/><rect x="934" y="171" width="18" height="27" rx="3"/><path d="M940,193 h6"/></g>
       <text x="928" y="232" text-anchor="middle" font-size="26" font-weight="800" fill="#FFFFFF">12</text>
-      <text x="928" y="254" text-anchor="middle" font-size="12" font-weight="700" fill="#E3EAF2">artículos por cliente</text>
-      <text x="928" y="274" text-anchor="middle" font-size="11.5" fill="#E3EAF2">email o app,</text>
-      <text x="928" y="290" text-anchor="middle" font-size="11.5" fill="#E3EAF2">7 días siguientes</text>
+      <text x="928" y="254" text-anchor="middle" font-size="12" font-weight="700" fill="#DBEAFE">artículos por cliente</text>
+      <text x="928" y="274" text-anchor="middle" font-size="11.5" fill="#DBEAFE">email o app,</text>
+      <text x="928" y="290" text-anchor="middle" font-size="11.5" fill="#DBEAFE">7 días siguientes</text>
       <path d="M840,235 L860,235" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#ar)"/>
 
       <!-- Fallback -->
-      <path d="M88,342 L88,452 L928,452 L928,312" fill="none" stroke="#8A5A2B" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#ar)"/>
-      <rect x="300" y="434" width="400" height="36" rx="8" fill="#FAF6F0" stroke="#DCC3A4"/>
-      <text x="500" y="457" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6E4723">Cliente sin historial → las 12 más populares <tspan font-weight="600" fill="#64748B">(fallback)</tspan></text>
+      <path d="M88,342 L88,452 L928,452 L928,312" fill="none" stroke="#B45309" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#ar)"/>
+      <rect x="300" y="434" width="400" height="36" rx="8" fill="#FFFBEB" stroke="#FCD34D"/>
+      <text x="500" y="457" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">Cliente sin historial → las 12 más populares <tspan font-weight="600" fill="#64748B">(fallback)</tspan></text>
     </svg>
     <p class="hint">Pulsa el historial para ver la capa de datos (o una tabla para ir a su ficha), y una fuente para ver cómo se construye y cuánto aporta.</p>
     <div class="callout"><strong>Por qué dos etapas.</strong> Hay 105.542 artículos y 1.371.980 clientes: puntuar todos los pares serían unos 145.000 millones de cálculos cada semana. Las fuentes reducen el problema a unas decenas de candidatos por cliente, y el modelo solo tiene que ordenar esos. Si una compra no llega a los candidatos, el ranker ya no puede acertarla: por eso la etapa 1 se mide por su <em>recall</em> (qué parte de las compras reales recoge) y la etapa 2 por el MAP@12.</div>
@@ -437,10 +437,10 @@
       <table>
         <thead><tr><th>Fuente</th><th>Qué usa</th><th>Tipo</th><th>A quién ayuda sobre todo</th></tr></thead>
         <tbody>
-          <tr><td><span class="dot" style="background:#C49A6C"></span><strong><a href="fuentes/popularidad.html">Popularidad</a></strong></td><td>lo que más clientes distintos compraron en las últimas semanas</td><td><span class="tag np">no personalizado</span></td><td>clientes nuevos o con muy poco historial</td></tr>
-          <tr><td><span class="dot" style="background:#8EAED0"></span><strong><a href="fuentes/recompra.html">Recompra</a></strong></td><td>los productos que el propio cliente compró en las últimas semanas, en cualquier color</td><td><span class="tag own">historial propio</span></td><td>clientes habituales que repiten básicos</td></tr>
-          <tr><td><span class="dot" style="background:#8FA3B5"></span><strong><a href="fuentes/afinidad.html">Afinidad</a></strong></td><td>los más vendidos dentro de los tipos de prenda que suele comprar el cliente</td><td><span class="tag cont">basado en contenido</span></td><td>clientes con gustos claros que buscan algo nuevo</td></tr>
-          <tr><td><span class="dot" style="background:#8EAED0"></span><strong><a href="fuentes/cocompra.html">Co-compra</a></strong></td><td>lo que otros clientes compraron junto a lo que compró él</td><td><span class="tag cf">filtrado colaborativo</span></td><td>artículos que nunca ha comprado pero encajan con lo suyo</td></tr>
+          <tr><td><span class="dot" style="background:#FB923C"></span><strong><a href="fuentes/popularidad.html">Popularidad</a></strong></td><td>lo que más clientes distintos compraron en las últimas semanas</td><td><span class="tag np">no personalizado</span></td><td>clientes nuevos o con muy poco historial</td></tr>
+          <tr><td><span class="dot" style="background:#60A5FA"></span><strong><a href="fuentes/recompra.html">Recompra</a></strong></td><td>los productos que el propio cliente compró en las últimas semanas, en cualquier color</td><td><span class="tag own">historial propio</span></td><td>clientes habituales que repiten básicos</td></tr>
+          <tr><td><span class="dot" style="background:#34D399"></span><strong><a href="fuentes/afinidad.html">Afinidad</a></strong></td><td>los más vendidos dentro de los tipos de prenda que suele comprar el cliente</td><td><span class="tag cont">basado en contenido</span></td><td>clientes con gustos claros que buscan algo nuevo</td></tr>
+          <tr><td><span class="dot" style="background:#A78BFA"></span><strong><a href="fuentes/cocompra.html">Co-compra</a></strong></td><td>lo que otros clientes compraron junto a lo que compró él</td><td><span class="tag cf">filtrado colaborativo</span></td><td>artículos que nunca ha comprado pero encajan con lo suyo</td></tr>
         </tbody>
       </table>
     </div>
@@ -455,7 +455,7 @@
     </div>
     <div class="steps">
       <div class="step"><div class="n">Listón</div><h4>Baselines por reglas</h4><p>Recomendadores sin entrenar: popularidad (MAP@12 0,0069) y recompra + popularidad (0,0260). El mejor marca el MAP@12 que hay que superar.</p></div>
-      <div class="step"><div class="n">Etapa 1</div><h4>Recall de los candidatos</h4><p>Qué parte de las compras reales de la semana está entre los candidatos. Es el techo del ranker: decide qué fuentes entran y cuántas semanas mira cada una.</p></div>
+      <div class="step"><div class="n">Etapa 1</div><h4>Recall de los candidatos</h4><p>Qué parte de las compras reales de la semana está entre los candidatos. Es el techo del ranker: decide qué fuentes entran y cuántas semanas mira cada una. <a href="fase4.html">Verlo animado →</a></p></div>
       <div class="step"><div class="n">Etapa 2</div><h4>MAP@12 del sistema</h4><p>Medido en una semana que el modelo no ha visto, también por separado para clientes sin historial, con poco historial y con historial amplio.</p></div>
     </div>
     <div class="callout amber"><strong>Sin trampas con el tiempo.</strong> Todo lo que usa el sistema en una fecha de corte se calcula solo con datos anteriores a ella, igual que pasaría en producción: el modelo nunca ve la semana que tiene que predecir.</div>
@@ -468,7 +468,7 @@
       <a class="ph done" href="fase1.html"><div class="n">Fase 1</div><div class="t">Problema, validación y métricas</div><div class="s">✓ cerrada</div></a>
       <a class="ph done" href="fase2.html"><div class="n">Fase 2</div><div class="t">Análisis exploratorio</div><div class="s">✓ cerrada</div></a>
       <a class="ph done" href="fase3.html"><div class="n">Fase 3</div><div class="t">Evaluación y baselines</div><div class="s">✓ cerrada</div></a>
-      <a class="ph wip" href="fase3.html#siguiente"><div class="n">Fase 4</div><div class="t">Candidatos y su recall</div><div class="s">● en curso</div></a>
+      <a class="ph wip" href="fase4.html"><div class="n">Fase 4</div><div class="t">Candidatos y su recall</div><div class="s">● en curso</div></a>
       <div class="ph"><div class="n">Fase 5</div><div class="t">Ranker con LightGBM</div><div class="s">pendiente</div></div>
       <div class="ph"><div class="n">Fase 6</div><div class="t">Test y conclusiones</div><div class="s">pendiente</div></div>
       <div class="ph"><div class="n">Fase 7</div><div class="t">Despliegue semanal</div><div class="s">opcional</div></div>
