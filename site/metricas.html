@@ -310,6 +310,7 @@
 </section>
 
 <footer>hm-retail-rec · apuntes de la Fase 3 · Fórmula: AP@12 = (1 / min(|R|, 12)) · Σ<sub>k=1..12</sub> P(k) · acierto(k)</footer>
+<div class="author"><div>Proyecto de <b>Víctor Pastor</b> · Data Science</div><div class="links"><a href="https://www.linkedin.com/in/vpr94">LinkedIn ↗</a><a href="https://github.com/musero55">GitHub ↗</a></div></div>
 </div>
 
 <script>
@@ -387,8 +388,7 @@
     { c: "Cliente 5", g: 1, ap: 0.00 }, { c: "Cliente 6", g: 0, ap: 0.05 },
   ];
   document.getElementById("toyBars").innerHTML = toy.map(t =>
-    `<div class="bar-row"><span>${t.c}</span><div class="bar-track"><div class="bar-fill g${t.g}" style="width:${t.ap * 100}%"></div></div><span>${fmt(t.ap, 2)}</span><div class="author"><div>Proyecto de <b>Víctor Pastor</b> · Data Science</div><div class="links"><a href="https://www.linkedin.com/in/vpr94">LinkedIn ↗</a><a href="https://github.com/musero55">GitHub ↗</a></div></div>
-</div>`
+    `<div class="bar-row"><span>${t.c}</span><div class="bar-track"><div class="bar-fill g${t.g}" style="width:${t.ap * 100}%"></div></div><span>${fmt(t.ap, 2)}</span></div>`
   ).join("");
   const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
   const byG = g => mean(toy.filter(t => t.g === g).map(t => t.ap));

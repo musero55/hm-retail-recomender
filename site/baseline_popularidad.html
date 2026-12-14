@@ -314,6 +314,7 @@
 </section>
 
 <footer>hm-retail-rec · apuntes de la Fase 3 · Notebook 03, sección 3 · <code>popularidad(fecha_corte, semanas, k=12)</code> + <code>map_at_k(respuesta_corte, recomendaciones, k=12)</code> · datos de los ejemplos inventados</footer>
+<div class="author"><div>Proyecto de <b>Víctor Pastor</b> · Data Science</div><div class="links"><a href="https://www.linkedin.com/in/vpr94">LinkedIn ↗</a><a href="https://github.com/musero55">GitHub ↗</a></div></div>
 </div>
 
 <script>
@@ -454,8 +455,7 @@
   function renderStrips() {
     document.getElementById("strips").innerHTML = CUTS.slice(0, 4).map(c => strip(c, false)).join("") + strip(VAL, true);
   }
-  document.getElementById("weeksAxis").innerHTML = `<div></div>` + PW.map(w => `<div>${fmt(w)}<div class="author"><div>Proyecto de <b>Víctor Pastor</b> · Data Science</div><div class="links"><a href="https://www.linkedin.com/in/vpr94">LinkedIn ↗</a><a href="https://github.com/musero55">GitHub ↗</a></div></div>
-</div>`).join("");
+  document.getElementById("weeksAxis").innerHTML = `<div></div>` + PW.map(w => `<div>${fmt(w)}</div>`).join("");
   renderStrips();
 })();
 </script>
