@@ -21,16 +21,16 @@
 <nav class="site-nav"><a class="brand" href="index.html">hm-retail-rec</a><a href="index.html">Inicio</a><a href="datos.html">Datos</a><a href="fase1.html">1 · Problema</a><a href="fase2.html">2 · EDA</a><a href="fase3.html" class="on">3 · Evaluación</a><a class="gh" href="https://github.com/musero55/hm-retail-recomender">Código en GitHub ↗</a></nav>
 <header>
   <div>
-    <div class="kicker">Fase 3 · En curso</div>
+    <div class="kicker">Fase 3 · Cerrada</div>
     <h1>Cómo se evalúa y cuál es el listón</h1>
     <p>Primero se monta la evaluación (qué hay que acertar en cada fecha de corte y cómo se puntúa), después los baselines: dos recomendadores por reglas, sin entrenar. El mejor marca el MAP@12 que tendrá que superar el modelo.</p>
   </div>
   <div class="meta-pills">
-    <span class="pill wip">En curso</span>
+    <span class="pill done">✓ Cerrada</span>
     <span class="pill">Notebook <strong>03</strong></span>
   </div>
 </header>
-<div class="tldr"><div class="tl">TL;DR · En resumen</div><ul><li><b>Evaluación montada:</b> respuesta por fecha de corte, grupos de historial y MAP@12 comprobado (recomendación perfecta = 1, ninguna = 0).</li><li><b>Listón ingenuo:</b> popularidad de la última semana, los mismos 12 para todos. MAP@12 = 0,0069 en validación.</li><li><b>Listón del modelo:</b> recompra + popularidad (lo que el cliente compró en 8 semanas, más el otro color más vendido de cada producto). MAP@12 = <b>0,0260</b>, ×3,8; toda la mejora viene de quien tiene historial.</li><li><b>Falta:</b> medir qué parte de lo comprado son artículos nuevos, que ningún recomendador basado en el historial puede acertar.</li></ul></div>
+<div class="tldr"><div class="tl">TL;DR · En resumen</div><ul><li><b>Evaluación montada:</b> respuesta por fecha de corte, grupos de historial y MAP@12 comprobado (recomendación perfecta = 1, ninguna = 0).</li><li><b>Listón ingenuo:</b> popularidad de la última semana, los mismos 12 para todos. MAP@12 = 0,0069 en validación.</li><li><b>Listón del modelo:</b> recompra + popularidad (lo que el cliente compró en 8 semanas, más el otro color más vendido de cada producto). MAP@12 = <b>0,0260</b>, ×3,8; toda la mejora viene de quien tiene historial.</li><li><b>Techo:</b> el 5 % de lo comprado son artículos que nunca se habían vendido; ningún recomendador basado en el historial puede acertarlos. Otro 11 % son lanzamientos de la semana anterior, que la Fase 4 intentará recoger.</li></ul></div>
 
 
 <section class="panel">
@@ -119,7 +119,7 @@
 
 <section class="panel">
   <div class="panel-header"><div class="badge">5</div><h2 class="panel-title">Resultado: los dos listones en validación</h2><span class="pill done" style="margin-left:auto">✓ Hecho</span></div>
-  <figure><a href="img/baselines_validacion.png" target="_blank" rel="noopener"><img src="img/baselines_validacion.png" alt="MAP@12 en validación por grupo de historial: popularidad frente a recompra + popularidad"></a></figure>
+  <figure><a href="img/baselines_validacion.png" target="_blank" rel="noopener"><img src="img/baselines_validacion.png" alt="MAP@12 en validación: popularidad 0,0069 frente a recompra + popularidad 0,0260"></a></figure>
   <table style="margin-top:14px">
     <thead><tr><th>Baseline</th><th>Parámetros</th><th class="num">MAP@12</th><th class="num">Sin historial</th><th class="num">Poco (1–4)</th><th class="num">Amplio (5+)</th></tr></thead>
     <tbody>
@@ -131,14 +131,35 @@
     <div class="card"><div class="stat">0,0260</div><div class="stat-l">el listón del modelo (Fase 5): MAP@12 del baseline 2 en validación, ×3,8 la popularidad</div></div>
     <div class="card"><h3>Lectura</h3><p>Toda la mejora viene de quien tiene historial; sin historial (7,5 % de los compradores) recibe la misma lista y saca lo mismo. La popularidad acierta algo más con historial moderado, pero no es concluyente: es la misma lista para todos.</p></div>
   </div>
-  <div class="callout amber"><b>Limitación:</b> la validación (0,0260) queda por encima de los 4 cortes de entrenamiento (0,0204–0,0236). Se midió una sola vez, pero el MAP@12 varía mucho de una semana a otra: es un listón, no una cifra exacta.</div>
+  <div class="callout amber"><b>Limitación:</b> la validación (0,0260) queda por encima de los 4 cortes de entrenamiento (0,0204–0,0236). Cada semana tiene clientes y compras distintos, así que el MAP@12 varía mucho de una a otra: el modelo se comparará con el baseline en la misma semana y en los mismos cortes, no con el rango de otras semanas.</div>
 </section>
 
 <section class="panel">
-  <div class="panel-header"><div class="badge slate">6</div><h2 class="panel-title">Lo que falta en esta fase</h2><span class="pill wip" style="margin-left:auto">Pendiente</span></div>
+  <div class="panel-header"><div class="badge">6</div><h2 class="panel-title">Diagnóstico: el techo por artículos nuevos</h2><span class="pill done" style="margin-left:auto">✓ Hecho</span></div>
+  <p class="body">Para cada compra de la semana de validación se mira cuándo se vendió por primera vez su artículo, con cualquier cliente. Si no tiene ninguna venta antes del corte, nadie podía saber que existía: esa compra no la acierta ningún recomendador honesto. Se cuenta en <b>pares cliente–artículo</b>, no en artículos, porque el MAP@12 se juega en lo que compra cada cliente.</p>
+  <div class="grid3" style="margin-top:14px">
+    <div class="card"><div class="stat">5,0 %</div><div class="stat-l">de las compras son de artículos sin ninguna venta antes del corte: inalcanzables</div></div>
+    <div class="card"><div class="stat">95 %</div><div class="stat-l">el techo: lo máximo que puede acertar un recomendador basado en el historial</div></div>
+    <div class="card"><div class="stat">11,2 %</div><div class="stat-l">de las compras son de artículos lanzados la semana anterior al corte</div></div>
+  </div>
+  <div class="callout"><b>Qué se decide:</b> los lanzamientos recientes sí se pueden recomendar sin mirar el futuro. En la Fase 4 se prueba una fuente de novedades, y se queda solo si sube el recall de los candidatos por encima de lo que ya recoge la popularidad.</div>
+</section>
+<section class="panel">
+  <div class="panel-header"><div class="badge green">7</div><h2 class="panel-title">Conclusiones</h2></div>
+  <ul class="list">
+    <li>Para evaluar, cada fecha de corte separa lo que se sabe (todo lo anterior) de lo que hay que acertar (la semana siguiente). El MAP@12 mide cuántas de esas compras caen en las 12 recomendaciones y lo arriba que aparecen.</li>
+    <li>La popularidad funciona mejor mirando solo la última semana: en moda lo que se vende cambia rápido y lo reciente pesa más.</li>
+    <li>Sumar lo que cada cliente ya compró, y el mismo producto en el color que más se vende, multiplica el resultado casi por cuatro. Ese es el listón que tendrá que superar el modelo.</li>
+    <li>Con los clientes sin historial no mejora nada, porque solo les llega la popularidad: es la parte más difícil.</li>
+    <li>Una pequeña parte de las compras son de artículos que nunca se habían vendido, y esas no las puede acertar nadie. Pesan más los lanzamientos de la última semana; la Fase 4 dirá si hace falta una fuente de novedades o si la popularidad ya los recoge.</li>
+  </ul>
+</section>
+<section class="panel" id="siguiente">
+  <div class="panel-header"><div class="badge slate">→</div><h2 class="panel-title">Lo siguiente: Fase 4 · candidatos y su recall</h2><span class="pill wip" style="margin-left:auto">En curso</span></div>
+  <p class="body">El modelo final trabaja en dos etapas: primero unas fuentes por reglas proponen ~100 candidatos por cliente y después un ranker los ordena. El ranker solo puede ordenar lo que le llega, así que antes de entrenarlo se mide el <b>recall de los candidatos</b>: qué parte de las compras reales de la semana está entre ellos.</p>
   <div class="grid2">
-    <div class="card"><h3>Artículos nuevos</h3><p>Qué parte de lo comprado en la semana de validación no se había vendido nunca antes del corte. Ningún recomendador basado en el historial puede acertarlo: es su techo, y decide si la Fase 4 necesita una fuente de novedades.</p></div>
-    <div class="card"><h3>Lo que no se hace aquí</h3><p>La co-compra y la afinidad no se convierten en baselines: son fuentes de candidatos de la Fase 4. Dos listones, uno ingenuo y uno fuerte, bastan.</p></div>
+    <div class="card"><h3>Fuentes</h3><p>Recompra y popularidad (las de los baselines, con más candidatos), co-compra y, a prueba, novedades. Cada fuente entra solo si sube el recall.</p></div>
+    <div class="card"><h3>El techo de todo</h3><p>Si una fuente nueva no añade compras que las demás no recogieran, el ranker no tendrá nada nuevo que ordenar y empatará con el baseline.</p></div>
   </div>
 </section>
 
