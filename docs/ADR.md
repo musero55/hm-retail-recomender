@@ -155,6 +155,11 @@ Formato: **contexto → decisión → por qué → consecuencias**. Las decision
 - **Aplicación desde el inicio (Fase 2):**
   - `src/db/connection.py` → `read_sql()`: conexión única con credenciales del `.env` (la contraseña nunca está en un notebook) y en **modo solo lectura** (desde el análisis no se puede escribir en la BD).
   - `src/config.py`: fechas del split (`VAL_START`, `TEST_START`…) en un único sitio, para que ningún notebook mire el test por un error tecleando una fecha.
+- **Aplicación al cerrar la Fase 3 (2026-12-14):** la evaluación y los baselines se usan también en la Fase 4 →
+  - `src/evaluacion.py`: respuesta de un corte, grupo de historial, AP@k / MAP@k y techo por artículos nuevos.
+  - `src/baselines.py`: popularidad y recompra + popularidad (versiones A y B).
+  - `tests/test_evaluacion.py` (pytest, sin base de datos): oráculo = 1, sin recomendaciones = 0, repetidos = error, caso a mano.
+  - Los notebooks importan desde `src/`; el NB 03 reproduce las mismas cifras (0,0069 y 0,0260).
 
 ## D-017 · Principio de alcance: solo lo que cambia una decisión
 - **Decisión:** cada análisis, métrica o variable debe responder a una pregunta que cambie algo del diseño o del resultado. Lo que no, se **aplaza** (se anota, no se descarta).

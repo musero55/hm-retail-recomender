@@ -9,3 +9,6 @@ matplotlib>=3.9
 plotly>=6.1
 kaleido>=1.0          # exporta los gráficos de plotly a PNG (usa Chrome)
 ipykernel>=6.29
+
+# Tests (pytest desde la raíz; ver pytest.ini)
+pytest>=8.0
