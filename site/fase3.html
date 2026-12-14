@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fase 3 · Evaluación y baselines · hm-retail-rec</title>
 <link rel="stylesheet" href="assets/site.css">
-<meta name="description" content="Cómo se evalúa cada fecha de corte, el MAP@12 y el primer listón: el baseline de popularidad.">
+<meta name="description" content="Cómo se evalúa cada fecha de corte, el MAP@12 y los dos listones del modelo: popularidad (0,0069) y recompra + popularidad (0,0260).">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Fase 3 · Evaluación y baselines · hm-retail-rec">
-<meta property="og:description" content="Cómo se evalúa cada fecha de corte, el MAP@12 y el primer listón: el baseline de popularidad.">
+<meta property="og:description" content="Cómo se evalúa cada fecha de corte, el MAP@12 y los dos listones del modelo: popularidad (0,0069) y recompra + popularidad (0,0260).">
 <meta property="og:image" content="https://musero55.github.io/hm-retail-recomender/img/og-portada.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -23,14 +23,14 @@
   <div>
     <div class="kicker">Fase 3 · En curso</div>
     <h1>Cómo se evalúa y cuál es el listón</h1>
-    <p>Primero se monta la evaluación (qué hay que acertar en cada fecha de corte y cómo se puntúa), después los baselines: recomendadores por reglas cuyo MAP@12 tendrá que superar el modelo.</p>
+    <p>Primero se monta la evaluación (qué hay que acertar en cada fecha de corte y cómo se puntúa), después los baselines: dos recomendadores por reglas, sin entrenar. El mejor marca el MAP@12 que tendrá que superar el modelo.</p>
   </div>
   <div class="meta-pills">
     <span class="pill wip">En curso</span>
     <span class="pill">Notebook <strong>03</strong></span>
   </div>
 </header>
-<div class="tldr"><div class="tl">TL;DR · En resumen</div><ul><li><b>Evaluación montada:</b> respuesta por fecha de corte, grupos de historial y MAP@12 comprobado (recomendación perfecta = 1, ninguna = 0).</li><li><b>Primer listón:</b> popularidad con ventana de 1 semana, elegida con cortes de entrenamiento. MAP@12 = 0,0069 en validación.</li><li><b>Falta:</b> el baseline de recompra + popularidad y el diagnóstico (artículos nuevos, cobertura).</li></ul></div>
+<div class="tldr"><div class="tl">TL;DR · En resumen</div><ul><li><b>Evaluación montada:</b> respuesta por fecha de corte, grupos de historial y MAP@12 comprobado (recomendación perfecta = 1, ninguna = 0).</li><li><b>Listón ingenuo:</b> popularidad de la última semana, los mismos 12 para todos. MAP@12 = 0,0069 en validación.</li><li><b>Listón del modelo:</b> recompra + popularidad (lo que el cliente compró en 8 semanas, más el otro color más vendido de cada producto). MAP@12 = <b>0,0260</b>, ×3,8; toda la mejora viene de quien tiene historial.</li><li><b>Falta:</b> medir qué parte de lo comprado son artículos nuevos, que ningún recomendador basado en el historial puede acertar.</li></ul></div>
 
 
 <section class="panel">
@@ -81,11 +81,64 @@
 </section>
 
 <section class="panel">
-  <div class="panel-header"><div class="badge amber">4</div><h2 class="panel-title">Lo que falta en esta fase</h2><span class="pill wip" style="margin-left:auto">Pendiente</span></div>
-  <div class="grid3">
-    <div class="card"><h3>Baseline 2: recompra + popularidad</h3><p>Primero los productos que el cliente ya compró en las últimas N semanas, ordenados por recencia; después se rellena con populares hasta 12.</p></div>
-    <div class="card"><h3>Diagnóstico</h3><p>Techo por artículos nuevos (qué parte de lo comprado no se había vendido nunca antes del corte) y cobertura del catálogo de cada baseline.</p></div>
-    <div class="card"><h3>Lectura por grupos</h3><p>MAP@12 por grupo de historial, Recall@12 y HitRate@12 de cada baseline. El mejor marca el listón del modelo.</p></div>
+  <div class="panel-header"><div class="badge">4</div><h2 class="panel-title">Baseline 2: recompra + popularidad</h2><span class="pill done" style="margin-left:auto">✓ Hecho</span></div>
+  <p class="body">Para cada cliente, primero lo que ya compró en las últimas <b>N</b> semanas, del más reciente al más antiguo; después, populares hasta llegar a 12. Quien no compró nada en la ventana recibe la lista de popularidad. Se probaron dos versiones con los mismos 4 cortes de entrenamiento:</p>
+  <ul class="list">
+    <li><b>A · por artículo:</b> solo los mismos artículos que ya compró.</li>
+    <li><b>B · por producto:</b> además, de cada producto que compró, el otro color más vendido la semana anterior (uno por producto). Se recomiendan siempre artículos; el producto es solo el camino para encontrarlos.</li>
+  </ul>
+  <div class="grid2" style="margin-top:12px">
+    <div>
+      <table>
+        <thead><tr><th>Ventana (versión A)</th><th class="num">MAP@12 medio</th></tr></thead>
+        <tbody>
+          <tr><td class="k">N = 4</td><td class="num">0,0209</td></tr>
+          <tr class="win"><td class="k">N = 8</td><td class="num"><b>0,0213</b></td></tr>
+          <tr><td class="k">N = 12</td><td class="num">0,0211</td></tr>
+          <tr><td class="k">N = 26</td><td class="num">0,0211</td></tr>
+        </tbody>
+      </table>
+      <p class="body" style="margin-top:8px;font-size:13.5px">N = 8 tiene la mejor media, pero las cuatro quedan a 0,0004: en la práctica, la ventana casi no importa.</p>
+    </div>
+    <div>
+      <table>
+        <thead><tr><th>Corte (N = 8)</th><th class="num">A</th><th class="num">B</th><th class="num">B − A</th></tr></thead>
+        <tbody>
+          <tr><td class="k">2020-08-12</td><td class="num">0,0213</td><td class="num">0,0225</td><td class="num">+0,0011</td></tr>
+          <tr><td class="k">2020-08-19</td><td class="num">0,0214</td><td class="num">0,0223</td><td class="num">+0,0008</td></tr>
+          <tr><td class="k">2020-08-26</td><td class="num">0,0196</td><td class="num">0,0204</td><td class="num">+0,0008</td></tr>
+          <tr><td class="k">2020-09-02</td><td class="num">0,0227</td><td class="num">0,0236</td><td class="num">+0,0009</td></tr>
+          <tr class="win"><td class="k">Media</td><td class="num">0,0213</td><td class="num"><b>0,0222</b></td><td class="num">+0,0009</td></tr>
+        </tbody>
+      </table>
+      <p class="body" style="margin-top:8px;font-size:13.5px">B gana en los 4 cortes (+4 %): una ventaja pequeña, pero repetida, no suerte de una semana.</p>
+    </div>
+  </div>
+  <div class="callout">Con N = 4, solo el 44 % de los clientes evaluados tiene algo que recomprar (33.437 de 75.822 en el corte del 2020-09-02); el resto recibe la popularidad.</div>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><div class="badge">5</div><h2 class="panel-title">Resultado: los dos listones en validación</h2><span class="pill done" style="margin-left:auto">✓ Hecho</span></div>
+  <figure><a href="img/baselines_validacion.png" target="_blank" rel="noopener"><img src="img/baselines_validacion.png" alt="MAP@12 en validación por grupo de historial: popularidad frente a recompra + popularidad"></a></figure>
+  <table style="margin-top:14px">
+    <thead><tr><th>Baseline</th><th>Parámetros</th><th class="num">MAP@12</th><th class="num">Sin historial</th><th class="num">Poco (1–4)</th><th class="num">Amplio (5+)</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Popularidad</td><td>W = 1</td><td class="num">0,0069</td><td class="num">0,0067</td><td class="num">0,0076</td><td class="num">0,0067</td></tr>
+      <tr class="win"><td class="k">Recompra + popularidad (B)</td><td>N = 8 · W = 1</td><td class="num"><b>0,0260</b></td><td class="num">0,0067</td><td class="num">0,0290</td><td class="num">0,0272</td></tr>
+    </tbody>
+  </table>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><div class="stat">0,0260</div><div class="stat-l">el listón del modelo (Fase 5): MAP@12 del baseline 2 en validación, ×3,8 la popularidad</div></div>
+    <div class="card"><h3>Lectura</h3><p>Toda la mejora viene de quien tiene historial; sin historial (7,5 % de los compradores) recibe la misma lista y saca lo mismo. La popularidad acierta algo más con historial moderado, pero no es concluyente: es la misma lista para todos.</p></div>
+  </div>
+  <div class="callout amber"><b>Limitación:</b> la validación (0,0260) queda por encima de los 4 cortes de entrenamiento (0,0204–0,0236). Se midió una sola vez, pero el MAP@12 varía mucho de una semana a otra: es un listón, no una cifra exacta.</div>
+</section>
+
+<section class="panel">
+  <div class="panel-header"><div class="badge slate">6</div><h2 class="panel-title">Lo que falta en esta fase</h2><span class="pill wip" style="margin-left:auto">Pendiente</span></div>
+  <div class="grid2">
+    <div class="card"><h3>Artículos nuevos</h3><p>Qué parte de lo comprado en la semana de validación no se había vendido nunca antes del corte. Ningún recomendador basado en el historial puede acertarlo: es su techo, y decide si la Fase 4 necesita una fuente de novedades.</p></div>
+    <div class="card"><h3>Lo que no se hace aquí</h3><p>La co-compra y la afinidad no se convierten en baselines: son fuentes de candidatos de la Fase 4. Dos listones, uno ingenuo y uno fuerte, bastan.</p></div>
   </div>
 </section>
 
