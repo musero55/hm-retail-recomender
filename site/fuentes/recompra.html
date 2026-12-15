@@ -257,7 +257,7 @@
       <p>Muchos clientes vuelven a por lo mismo: el básico que se gasta, la talla que les queda bien, el mismo modelo en otro color.</p>
       <div class="nav"><a href="popularidad.html">Popularidad</a><a href="recompra.html" class="on">Recompra</a><a href="afinidad.html">Afinidad</a><a href="cocompra.html">Co-compra</a></div>
     </div>
-    <div class="meta-pills"><span class="pill">Tipo: <strong>historial propio</strong></span><span class="status done">Análisis hecho · EDA</span><span class="status done">Baseline medido · Fase 3</span></div>
+    <div class="meta-pills"><span class="pill">Tipo: <strong>historial propio</strong></span><span class="status done">Análisis hecho · EDA</span><span class="status done">Baseline medido · Fase 3</span><span class="status done">Recall medido · Fase 4</span></div>
   </header>
   <section class="panel">
     <div class="panel-header"><div class="badge ">1</div><h2 class="panel-title">Qué propone</h2></div>
@@ -282,17 +282,17 @@ LAG(semana) OVER (PARTITION BY customer_idx, product_code ORDER BY semana)</pre>
     <div class="panel-header"><div class="badge green">3</div><h2 class="panel-title">Decisiones</h2></div>
     <ul class="points">
       <li><strong>Nivel: producto.</strong> El artículo es demasiado fino; el tipo, demasiado genérico.</li>
-      <li><strong>Ventana: como mínimo 4 semanas.</strong> El N exacto se elige con cortes de entrenamiento (4, 8, 12, 26), no mirando la validación.</li>
+      <li><strong>Ventana: como mínimo 4 semanas.</strong> El N se elige con cortes de entrenamiento, no mirando la validación: N = 8 en el baseline y, de momento, también como fuente de candidatos.</li>
       <li><strong>La recencia es una variable del ranker:</strong> lo comprado la semana pasada pesa más que lo de hace seis meses.</li>
       <li><strong>Qué artículo de cada producto:</strong> el mismo que compró y, además, el otro color más vendido la semana anterior (uno por producto). Se recomiendan siempre artículos.</li>
     </ul>
   </section>
   <section class="panel">
     <div class="panel-header"><div class="badge slate">4</div><h2 class="panel-title">Cuánto aporta</h2></div>
-    <p class="panel-desc"><span class="status done">Fase 3 · hecho</span></p>
+    <p class="panel-desc"><span class="status done">Fases 3 y 4 · hecho</span></p>
     <ul class="points">
       <li><strong>Fase 3:</strong> como baseline (recompra + popularidad hasta 12), MAP@12 = 0,0260 en validación frente a 0,0069 de la popularidad sola. Ventana N = 8 (las cuatro probadas quedan a 0,0004). Añadir el otro color de cada producto gana en los 4 cortes de entrenamiento (+4 %).</li>
-      <li><strong>Fase 4:</strong> recall como fuente de candidatos: qué parte de las compras reales recoge, y cuántas añade que las demás fuentes no ven.</li>
+      <li><strong>Fase 4:</strong> como fuente de candidatos, recoge el 3,34 % de las compras con 8,9 candidatos por cliente (N = 8) y el 4,51 % con 24,8 (N = 26). Son pocos candidatos y muy aprovechados; el historial más antiguo rinde unas 5 veces menos por candidato. <a href="../fase4.html#resultado">Ver la comparación →</a></li>
     </ul>
   </section>
 <div class="author"><div>Proyecto de <b>Víctor Pastor</b> · Data Science</div><div class="links"><a href="https://www.linkedin.com/in/vpr94">LinkedIn ↗</a><a href="https://github.com/musero55">GitHub ↗</a></div></div>

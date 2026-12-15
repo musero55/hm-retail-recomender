@@ -63,6 +63,10 @@
   .page .rl-alarma { position: absolute; left: 0; right: 0; border-top: 2px dashed #DC2626; z-index: 2; pointer-events: none; }
   .page .rl-alarma span { position: absolute; left: 4px; top: -19px; font-size: 11px; color: #DC2626; font-weight: 700; background: #fff; padding: 0 4px; }
   .page #prodLey { margin-top: 28px; }
+  .page .rl-celda { width: 30%; min-width: 150px; vertical-align: middle; }
+  .page .rl-lista { display: flex; gap: 2px; height: 14px; }
+  .page .rl-lista i { display: block; height: 100%; }
+  .page .rl-lista i:last-child { border-radius: 0 4px 4px 0; }
   @keyframes rlCae { from { transform: translateY(-26px) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes rlLatido { 50% { transform: scale(1.12); box-shadow: 0 0 0 4px rgba(29,78,216,.15); } }
   @keyframes rlSale { to { transform: scale(.6); opacity: 0; } }
@@ -89,6 +93,7 @@
   <li><b>La red:</b> cada fuente (popularidad, recompra, co-compra…) echa artículos en la lista de candidatos de cada cliente, del orden de un centenar, sin ordenar.</li>
   <li><b>El recall:</b> qué parte de las compras reales de la semana cayó dentro de esa red. Lo que no entra, el ranker no lo acierta nunca, por bueno que sea.</li>
   <li><b>Las fuentes se suman:</b> una entra solo si añade compras que las demás no traían, y de forma estable en los 4 cortes de entrenamiento. También se elige cuántos candidatos da cada una.</li>
+  <li><b>Hasta ahora:</b> recompra de 8 semanas + 50 populares recogen el 8,56 % de las compras con 59 candidatos por cliente (la recompra sola, el 3,34 %).</li>
   <li><b>Techo:</b> el 5 % de lo comprado son artículos sin ventas previas; como mucho, la red puede recoger el 95 %.</li>
 </ul></div>
 
@@ -120,8 +125,29 @@
   </div>
 </section>
 
+<section class="panel" id="resultado">
+  <div class="panel-header"><div class="badge green">2</div><h2 class="panel-title">Primeros resultados: recompra + popularidad</h2><span class="pill wip" style="margin-left:auto">2 fuentes medidas</span></div>
+  <p class="body">Con datos reales: media de los 4 cortes de entrenamiento (2020-08-12 → 09-02). La recompra propone lo que cada cliente compró en las últimas semanas y el otro color más vendido de cada producto; la popularidad, los más vendidos de la última semana, los mismos para todos.</p>
+  <table>
+    <thead><tr><th>Lista de candidatos</th><th class="rl-celda">Recall, por fuente</th><th class="num">Recall</th><th class="num">Candidatos por cliente</th><th class="num">Recompra</th><th class="num">+ Popularidad</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Recompra 8 semanas</td><td class="rl-celda"><div class="rl-lista"><i style="width:25.7%;background:#60A5FA" title="Recompra: 3,34 puntos"></i></div></td><td class="num">3,34 %</td><td class="num">8,9</td><td class="num">3,34</td><td class="num">–</td></tr>
+      <tr class="win"><td class="k">Recompra 8 + 50 populares</td><td class="rl-celda"><div class="rl-lista"><i style="width:25.7%;background:#60A5FA" title="Recompra: 3,34 puntos"></i><i style="width:40.2%;background:#FB923C" title="Popularidad, encima de la recompra: +5,22 puntos"></i></div></td><td class="num"><b>8,56 %</b></td><td class="num">58,6</td><td class="num">3,34</td><td class="num">+5,22</td></tr>
+      <tr><td class="k">Recompra 26 + 50 populares</td><td class="rl-celda"><div class="rl-lista"><i style="width:34.7%;background:#60A5FA" title="Recompra: 4,51 puntos"></i><i style="width:39.2%;background:#FB923C" title="Popularidad, encima de la recompra: +5,09 puntos"></i></div></td><td class="num">9,60 %</td><td class="num">74,2</td><td class="num">4,51</td><td class="num">+5,09</td></tr>
+      <tr><td class="k">Recompra 8 + 100 populares</td><td class="rl-celda"><div class="rl-lista"><i style="width:25.7%;background:#60A5FA" title="Recompra: 3,34 puntos"></i><i style="width:67.0%;background:#FB923C" title="Popularidad, encima de la recompra: +8,71 puntos"></i></div></td><td class="num">12,05 %</td><td class="num">108,4</td><td class="num">3,34</td><td class="num">+8,71</td></tr>
+    </tbody>
+  </table>
+  <div class="rl-ley"><span><span class="rl-dot" style="background:#60A5FA"></span> Recompra</span><span><span class="rl-dot" style="background:#FB923C"></span> Lo que añade la popularidad y la recompra no traía (recall marginal), en puntos</span></div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><h3>Las dos fuentes casi no se pisan</h3><p>Los 50 más vendidos recogen por sí solos el 5,50 % de las compras; encima de la recompra siguen sumando 5,22 puntos. Encuentran compras distintas, así que entran las dos.</p></div>
+    <div class="card"><h3>Alargar la lista rinde igual por los dos lados</h3><p>Pasar a 26 semanas de historial suma 1,04 puntos con 15,6 candidatos más; pasar a 100 populares, 3,49 con 49,8. En ambos casos, unos 0,07 puntos por candidato.</p></div>
+  </div>
+  <div class="callout"><b>Decisión provisional: recompra de 8 semanas + 50 populares.</b> Como alargar rinde lo mismo por cualquiera de los dos lados, se deja hueco (unos 40 candidatos, con un tope orientativo de 100) para las fuentes que faltan por probar. El tamaño definitivo se fija al unirlas todas.</div>
+  <div class="callout amber"><b>Limitación:</b> los 4 cortes son de la misma época (agosto–septiembre de 2020). La validación se medirá una sola vez, con la lista final.</div>
+</section>
+
 <section class="panel">
-  <div class="panel-header"><div class="badge green">2</div><h2 class="panel-title">Lo que decide esta fase (y lo que no)</h2></div>
+  <div class="panel-header"><div class="badge green">3</div><h2 class="panel-title">Lo que decide esta fase (y lo que no)</h2></div>
   <div class="grid2">
     <div class="card"><h3>Decide</h3><p>Qué fuentes entran (las que suman compras nuevas en los 4 cortes de entrenamiento, no en uno solo) y cuántos candidatos da cada una (cuánto sube el recall por cada candidato más). Es el mismo protocolo con el que se eligieron los baselines.</p></div>
     <div class="card"><h3>No decide</h3><p>Cuánto <i>pesa</i> cada fuente en las 12 recomendaciones. Eso lo aprende el ranker en la Fase 5: la popularidad puede meter muchos candidatos y aun así quedar abajo para un cliente habitual.</p></div>
@@ -129,7 +155,7 @@
 </section>
 
 <section class="panel">
-  <div class="panel-header"><div class="badge amber">3</div><h2 class="panel-title">Después, en producción: el recall semana a semana</h2></div>
+  <div class="panel-header"><div class="badge amber">4</div><h2 class="panel-title">Después, en producción: el recall semana a semana</h2></div>
   <p class="body">Esta fase es una <b>foto fija</b> de 4 semanas. En producción, cada miércoles las mismas reglas llenan la red con los datos hasta ese día; una semana después ya se sabe qué se compró y se mide el recall. Si cae por debajo de una alarma, se revisan las fuentes con cortes recientes y se reentrena el ranker.</p>
   <div class="rl-ctrl"><button class="prim" id="prodPlay">▶ Ver 16 semanas</button></div>
   <div class="rl-narra" id="prodNarra">Pulsa ▶ para ver pasar las semanas.</div>
@@ -139,10 +165,10 @@
 </section>
 
 <section class="panel">
-  <div class="panel-header"><div class="badge slate">4</div><h2 class="panel-title">Lo que falta en esta fase</h2><span class="pill wip" style="margin-left:auto">Pendiente</span></div>
+  <div class="panel-header"><div class="badge slate">5</div><h2 class="panel-title">Lo que falta en esta fase</h2><span class="pill wip" style="margin-left:auto">Pendiente</span></div>
   <div class="grid2">
-    <div class="card"><h3>Medir</h3><p>La función de recall (total, por fuente y marginal) y el tamaño de la red, en los 4 cortes de entrenamiento y una vez en validación.</p></div>
-    <div class="card"><h3>Construir las fuentes</h3><p>Recompra y popularidad (las de los baselines, sin el límite de 12), co-compra (qué cuenta como "comprado junto": mismo día o misma semana; cestas de más de 50 artículos fuera) y, a prueba, novedades y afinidad.</p></div>
+    <div class="card"><h3>Probar las fuentes que faltan</h3><p>Co-compra, empezando por artículos que el mismo cliente compró en la misma semana. A prueba: novedades y afinidad. Cada una se mide por lo que suma a la lista actual.</p></div>
+    <div class="card"><h3>Cerrar la lista</h3><p>Unir las fuentes que entren, fijar cuántos candidatos da cada una y medir el recall una vez en validación, también por grupo de historial.</p></div>
   </div>
 </section>
 
